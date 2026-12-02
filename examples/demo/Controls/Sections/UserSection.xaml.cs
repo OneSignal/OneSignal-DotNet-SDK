@@ -1,4 +1,5 @@
 using OneSignalDemo.Controls;
+using OneSignalDemo.Services;
 using OneSignalDemo.ViewModels;
 
 namespace OneSignalDemo.Controls.Sections;
@@ -74,7 +75,6 @@ public partial class UserSection : ContentView
         {
             switch (e.PropertyName)
             {
-                case nameof(AppViewModel.UserStatus):
                 case nameof(AppViewModel.ExternalIdDisplay):
                 case nameof(AppViewModel.IsLoggedIn):
                 case nameof(AppViewModel.LoginButtonText):
@@ -89,11 +89,7 @@ public partial class UserSection : ContentView
 
     private void UpdateUserDisplay(AppViewModel vm)
     {
-        StatusLabel.Text = vm.UserStatus;
-        StatusLabel.TextColor = vm.IsLoggedIn
-            ? Color.FromArgb("#34A853")
-            : Color.FromArgb("#757575");
-        ExternalIdLabel.Text = vm.ExternalIdDisplay;
+        ExternalIdRow.Value = vm.ExternalIdDisplay;
         LoginButton.Text = vm.LoginButtonText;
         LogoutButton.IsVisible = vm.IsLoggedIn;
     }
@@ -124,18 +120,41 @@ public partial class UserSection : ContentView
         if (_parentPage == null || _viewModel == null)
             return;
 
-        var userId = await DialogInputHelper.ShowSingleInput(
+        var fields = new List<DialogInputField>
+        {
+            new()
+            {
+                Key = "externalId",
+                Placeholder = "External User Id",
+                AutomationId = "login_user_id_input",
+                Required = true,
+            },
+        };
+        if (AppConfig.ShowJwt)
+        {
+            fields.Add(
+                new()
+                {
+                    Key = "jwt",
+                    Placeholder = "JWT Token (optional)",
+                    AutomationId = "login_user_jwt_input",
+                    Multiline = true,
+                }
+            );
+        }
+
+        var form = await DialogInputHelper.ShowForm(
             _parentPage,
             "Login User",
-            "External User Id",
+            fields,
             "Login",
-            "login_user_id_input"
+            "singleinput_confirm_button"
         );
-
-        if (string.IsNullOrEmpty(userId))
+        if (form == null || string.IsNullOrEmpty(form.GetValueOrDefault("externalId")))
             return;
 
-        await _viewModel.LoginUserAsync(userId);
+        var jwt = form.GetValueOrDefault("jwt");
+        await _viewModel.LoginUserAsync(form["externalId"], string.IsNullOrEmpty(jwt) ? null : jwt);
     }
 
     private async void OnLogoutClicked(object? sender, EventArgs e)

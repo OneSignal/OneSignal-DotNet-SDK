@@ -4,14 +4,13 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   x:Class="OneSignalDemo.Pages.SecondaryPage"
   Title="Secondary Screen"
-  BackgroundColor="{StaticResource LightBackground}"
+  BackgroundColor="{StaticResource OsLightBackground}"
 >
   <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
     <Label
       Text="Secondary Screen"
-      FontSize="24"
-      FontAttributes="Bold"
-      TextColor="{StaticResource OsGrey700}"
+      FontFamily="GoogleSansFlexSemiBold"
+      FontSize="20"
       HorizontalOptions="Center"
       AutomationId="secondary_activity_label"
     />

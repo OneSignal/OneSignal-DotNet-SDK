@@ -6,15 +6,14 @@
   x:Class="OneSignalDemo.Controls.Sections.TriggersSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="triggers_section">
-    <controls:SectionHeader Title="TRIGGERS" SectionKey="triggers" InfoTapped="OnInfoTapped" />
+    <controls:SectionHeader Title="Triggers" SectionKey="triggers" InfoTapped="OnInfoTapped" />
 
     <Border Style="{StaticResource CardBorderStyle}">
-      <VerticalStackLayout x:Name="TriggerListContainer" MinimumHeightRequest="50">
+      <VerticalStackLayout x:Name="TriggerListContainer">
         <Label
           x:Name="EmptyLabel"
           Text="No triggers added"
           Style="{StaticResource EmptyStateStyle}"
-          Padding="16"
           AutomationId="triggers_empty"
         />
       </VerticalStackLayout>
@@ -22,29 +21,29 @@
 
     <controls:ButtonGrid>
       <Button
-        Text="ADD TRIGGER"
+        Text="Add Trigger"
         Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnAddClicked"
         AutomationId="add_trigger_button"
       />
       <Button
-        Text="ADD TRIGGERS"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Add Triggers"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnAddMultipleClicked"
         AutomationId="add_multiple_triggers_button"
       />
       <Button
         x:Name="RemoveSelectedButton"
-        Text="REMOVE TRIGGERS"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Remove Triggers"
+        Style="{StaticResource SecondaryButtonStyle}"
         IsVisible="False"
         Clicked="OnRemoveSelectedClicked"
         AutomationId="remove_triggers_button"
       />
       <Button
         x:Name="ClearAllButton"
-        Text="CLEAR ALL"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Clear All"
+        Style="{StaticResource SecondaryButtonStyle}"
         IsVisible="False"
         Clicked="OnClearAllClicked"
         AutomationId="clear_triggers_button"

@@ -26,8 +26,8 @@ public partial class LogView : ContentView
         InitializeComponent();
         var resources = Application.Current!.Resources;
         _textColor = (Color)resources["OsLogText"];
-        _mutedColor = (Color)resources["OsGrey600"];
-        _iconColor = (Color)resources["OsGrey500"];
+        _mutedColor = (Color)resources["OsLogMuted"];
+        _iconColor = _mutedColor;
 
         EntriesLayout.SizeChanged += (_, _) => ScrollToEnd();
         // Entries is static, so only stay subscribed while attached or old views leak on Android activity recreation.
@@ -65,7 +65,7 @@ public partial class LogView : ContentView
             EntriesLayout.Children.Add(
                 CreateLogLabel((LogEntry)e.NewItems[i]!, e.NewStartingIndex + i)
             );
-        HeaderLabel.Text = $"LOGS ({entries.Count})";
+        CountLabel.Text = entries.Count.ToString();
     }
 
     private void OnClearClicked(object? sender, EventArgs e) => LogService.Clear();
@@ -75,6 +75,7 @@ public partial class LogView : ContentView
     private void OnCollapsedChanged(bool collapsed)
     {
         LogScroll.IsVisible = !collapsed;
+        HeaderDivider.IsVisible = !collapsed;
         ToggleButton.Source = (
             collapsed ? MaterialIcons.ExpandMore : MaterialIcons.ExpandLess
         ).ToImageSource(_iconColor, 18);
@@ -90,7 +91,7 @@ public partial class LogView : ContentView
     private void Render()
     {
         var entries = LogService.Entries;
-        HeaderLabel.Text = $"LOGS ({entries.Count})";
+        CountLabel.Text = entries.Count.ToString();
         EntriesLayout.Children.Clear();
         _hasEntryLabels = entries.Count > 0;
 
@@ -121,7 +122,13 @@ public partial class LogView : ContentView
             {
                 Spans =
                 {
-                    new Span { Text = entry.Time, TextColor = _mutedColor },
+                    // Fixed-width digits so messages line up; MAUI has no tabular-figures setting.
+                    new Span
+                    {
+                        Text = entry.Time,
+                        TextColor = _mutedColor,
+                        FontFamily = "DroidSansMono",
+                    },
                     new Span { Text = $" {entry.Message}", TextColor = _textColor },
                 },
             }
@@ -134,9 +141,9 @@ public partial class LogView : ContentView
         new()
         {
             FormattedText = text,
-            FontFamily = "DroidSansMono",
-            FontSize = 8,
-            LineHeight = 1.4,
+            FontFamily = "GoogleSansFlex",
+            FontSize = 9,
+            LineHeight = 1.5,
             LineBreakMode = LineBreakMode.CharacterWrap,
         };
 

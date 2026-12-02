@@ -6,22 +6,21 @@
   x:Class="OneSignalDemo.Controls.Sections.EmailsSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="emails_section">
-    <controls:SectionHeader Title="EMAILS" SectionKey="emails" InfoTapped="OnInfoTapped" />
+    <controls:SectionHeader Title="Emails" SectionKey="emails" InfoTapped="OnInfoTapped" />
 
     <Border Style="{StaticResource CardBorderStyle}">
-      <VerticalStackLayout x:Name="EmailListContainer" MinimumHeightRequest="50">
+      <VerticalStackLayout x:Name="EmailListContainer">
         <Label
           x:Name="EmptyLabel"
           Text="No emails added"
           Style="{StaticResource EmptyStateStyle}"
-          Padding="16"
           AutomationId="emails_empty"
         />
       </VerticalStackLayout>
     </Border>
 
     <Button
-      Text="ADD EMAIL"
+      Text="Add Email"
       Style="{StaticResource PrimaryButtonStyle}"
       Clicked="OnAddEmailClicked"
       AutomationId="add_email_button"

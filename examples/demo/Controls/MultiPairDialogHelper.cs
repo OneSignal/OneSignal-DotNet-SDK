@@ -1,7 +1,7 @@
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
-using Microsoft.Maui.Controls.Shapes;
-using Microsoft.Maui.Devices;
+using MauiIcons.Core;
+using MauiIcons.Material;
 
 namespace OneSignalDemo.Controls;
 
@@ -14,7 +14,8 @@ public static class MultiPairDialogHelper
         string valuePlaceholder
     )
     {
-        var rows = new List<(Entry Key, Entry Value)>();
+        var resources = Application.Current!.Resources;
+        var rows = new List<(InputView Key, InputView Value)>();
         var rowsContainer = new VerticalStackLayout { Spacing = 0 };
 
         void AddRow()
@@ -24,44 +25,37 @@ public static class MultiPairDialogHelper
                     new BoxView
                     {
                         HeightRequest = 1,
-                        Color = Color.FromArgb("#E8EAED"),
-                        Margin = new Thickness(0, 4),
+                        Color = (Color)resources["OsDivider"],
+                        Margin = new Thickness(0, 6),
                     }
                 );
 
-            // Keyboard.Plain + explicit prediction/spellcheck off:
-            //   - Drops the iOS QuickType prediction strip (~40pt of keyboard
-            //     height), giving the popup's confirm button more clearance
-            //     above the keyboard.
-            //   - Stops autocapitalize from mangling snake_case test input
-            //     like `test_label_2`.
-            //   - Mirrors RN's AppInputProps (autoCorrect: false,
-            //     autoCapitalize: 'none', autoComplete: 'off') in
-            //     react-native-onesignal/examples/demo/src/theme.ts.
-            var keyEntry = new Entry
-            {
-                Placeholder = keyPlaceholder,
-                AutomationId = $"multipair_key_{rows.Count}",
-                Keyboard = Keyboard.Plain,
-                IsTextPredictionEnabled = false,
-                IsSpellCheckEnabled = false,
-            };
-            var valueEntry = new Entry
-            {
-                Placeholder = valuePlaceholder,
-                AutomationId = $"multipair_value_{rows.Count}",
-                Keyboard = Keyboard.Plain,
-                IsTextPredictionEnabled = false,
-                IsSpellCheckEnabled = false,
-            };
-            var capturedRow = (keyEntry, valueEntry);
+            var key = DialogInputHelper.BuildInput(
+                new DialogInputField
+                {
+                    Key = "key",
+                    Placeholder = keyPlaceholder,
+                    AutomationId = $"multipair_key_{rows.Count}",
+                }
+            );
+            var value = DialogInputHelper.BuildInput(
+                new DialogInputField
+                {
+                    Key = "value",
+                    Placeholder = valuePlaceholder,
+                    AutomationId = $"multipair_value_{rows.Count}",
+                }
+            );
+            var capturedRow = (key.Input, value.Input);
             rows.Add(capturedRow);
+            foreach (var input in new[] { key.Input, value.Input })
+                input.TextChanged += (s, e) => Validate();
 
-            var deleteButton = new Button
+            var deleteButton = new ImageButton
             {
-                Text = "✕",
+                Source = MaterialIcons.Close.ToImageSource((Color)resources["OsGrey600"], 18),
+                Aspect = Aspect.Center,
                 BackgroundColor = Colors.Transparent,
-                TextColor = Color.FromArgb("#E54B4D"),
                 WidthRequest = 36,
                 HeightRequest = 36,
                 Padding = 0,
@@ -75,13 +69,12 @@ public static class MultiPairDialogHelper
                     new ColumnDefinition { Width = GridLength.Star },
                     new ColumnDefinition { Width = GridLength.Auto },
                 },
-                Padding = new Thickness(0, 4),
                 ColumnSpacing = 8,
             };
 
-            rowGrid.Children.Add(keyEntry);
-            Grid.SetColumn(valueEntry, 1);
-            rowGrid.Children.Add(valueEntry);
+            rowGrid.Children.Add(key.View);
+            Grid.SetColumn(value.View, 1);
+            rowGrid.Children.Add(value.View);
             Grid.SetColumn(deleteButton, 2);
             rowGrid.Children.Add(deleteButton);
 
@@ -94,25 +87,52 @@ public static class MultiPairDialogHelper
                 if (idx > 0 && rowsContainer.Children[idx - 1] is BoxView divider)
                     rowsContainer.Children.Remove(divider);
                 rowsContainer.Children.Remove(rowGrid);
+                UpdateDeleteButtons();
+                Validate();
             };
 
             rowsContainer.Children.Add(rowGrid);
+            UpdateDeleteButtons();
+            Validate();
         }
-
-        AddRow();
 
         var addRowButton = new Button
         {
             Text = "+ Add Row",
+            Style = null,
             BackgroundColor = Colors.Transparent,
-            TextColor = Color.FromArgb("#E54B4D"),
+            TextColor = (Color)resources["OsPrimary"],
+            FontFamily = "GoogleSansFlexMedium",
+            FontSize = 14,
             HorizontalOptions = LayoutOptions.Center,
-            Padding = new Thickness(0, 8),
+            Padding = new Thickness(12, 8),
             AutomationId = "multipair_add_row_button",
         };
 
-        var cancelButton = DialogInputHelper.ActionButton("Cancel", "multipair_cancel_button");
+        var cancelButton = DialogInputHelper.ActionButton(
+            "Cancel",
+            "multipair_cancel_button",
+            isCancel: true
+        );
         var addAllButton = DialogInputHelper.ActionButton("Add All", "multipair_confirm_button");
+
+        // Delete buttons hide while only one row is left.
+        void UpdateDeleteButtons()
+        {
+            foreach (var grid in rowsContainer.Children.OfType<Grid>())
+                ((View)grid.Children[2]).IsVisible = rows.Count > 1;
+        }
+
+        void Validate() =>
+            DialogInputHelper.SetActionButtonEnabled(
+                addAllButton,
+                rows.All(r =>
+                    !string.IsNullOrWhiteSpace(r.Key.Text)
+                    && !string.IsNullOrWhiteSpace(r.Value.Text)
+                )
+            );
+
+        AddRow();
 
         addRowButton.Clicked += (s, e) => AddRow();
         cancelButton.Clicked += async (s, e) => await parentPage.ClosePopupAsync();
@@ -133,31 +153,20 @@ public static class MultiPairDialogHelper
             await parentPage.ClosePopupAsync(result);
         };
 
-        var content = new VerticalStackLayout
-        {
-            BackgroundColor = Colors.White,
-            Padding = new Thickness(24, 24),
-            WidthRequest = DialogInputHelper.PopupContentWidth(parentPage),
-            Spacing = 8,
-            Children =
+        var content = DialogInputHelper.BuildCard(
+            parentPage,
+            title,
+            new VerticalStackLayout
             {
-                new Label
+                Children =
                 {
-                    Text = title,
-                    FontSize = 24,
-                    Margin = new Thickness(0, 0, 0, 4),
-                },
-                new ScrollView { MaximumHeightRequest = 300, Content = rowsContainer },
-                addRowButton,
-                new HorizontalStackLayout
-                {
-                    HorizontalOptions = LayoutOptions.End,
-                    Spacing = 8,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Children = { cancelButton, addAllButton },
+                    new ScrollView { MaximumHeightRequest = 300, Content = rowsContainer },
+                    addRowButton,
                 },
             },
-        };
+            cancelButton,
+            addAllButton
+        );
 
         var result2 = await parentPage.ShowPopupAsync<Dictionary<string, string>>(
             content,
@@ -173,30 +182,26 @@ public static class MultiPairDialogHelper
     )
     {
         var checkboxes = new List<(CheckBox Box, string Key)>();
-        var itemsLayout = new VerticalStackLayout { Spacing = 4 };
+        var itemsLayout = new VerticalStackLayout();
 
         foreach (var key in keys)
         {
             var cb = new CheckBox
             {
-                Color = Color.FromArgb("#E54B4D"),
+                Color = (Color)Application.Current!.Resources["OsPrimary"],
                 AutomationId = $"remove_checkbox_{key}",
             };
             checkboxes.Add((cb, key));
-            var row = new HorizontalStackLayout { Spacing = 8 };
-            row.Children.Add(cb);
-            row.Children.Add(
-                new Label
-                {
-                    Text = key,
-                    VerticalOptions = LayoutOptions.Center,
-                    FontSize = 14,
-                }
+            itemsLayout.Children.Add(
+                DialogInputHelper.ChoiceRow(cb, key, () => cb.IsChecked = !cb.IsChecked)
             );
-            itemsLayout.Children.Add(row);
         }
 
-        var cancelButton = DialogInputHelper.ActionButton("Cancel", "multiselect_cancel_button");
+        var cancelButton = DialogInputHelper.ActionButton(
+            "Cancel",
+            "multiselect_cancel_button",
+            isCancel: true
+        );
         var removeButton = DialogInputHelper.ActionButtonDisabled(
             "Remove (0)",
             "multiselect_confirm_button"
@@ -220,30 +225,13 @@ public static class MultiPairDialogHelper
             await parentPage.ClosePopupAsync(selected);
         };
 
-        var content = new VerticalStackLayout
-        {
-            BackgroundColor = Colors.White,
-            Padding = new Thickness(24, 24),
-            WidthRequest = DialogInputHelper.PopupContentWidth(parentPage),
-            Spacing = 8,
-            Children =
-            {
-                new Label
-                {
-                    Text = title,
-                    FontSize = 24,
-                    Margin = new Thickness(0, 0, 0, 4),
-                },
-                new ScrollView { MaximumHeightRequest = 300, Content = itemsLayout },
-                new HorizontalStackLayout
-                {
-                    HorizontalOptions = LayoutOptions.End,
-                    Spacing = 8,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Children = { cancelButton, removeButton },
-                },
-            },
-        };
+        var content = DialogInputHelper.BuildCard(
+            parentPage,
+            title,
+            new ScrollView { MaximumHeightRequest = 300, Content = itemsLayout },
+            cancelButton,
+            removeButton
+        );
 
         var result = await parentPage.ShowPopupAsync<List<string>>(
             content,

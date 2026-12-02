@@ -18,7 +18,7 @@ namespace OneSignalDemo;
 
 public static class MauiProgram
 {
-    private const string DefaultAppId = "1154c350-e715-4b71-a58b-1b84b6745baa";
+    public const string DefaultAppId = "1154c350-e715-4b71-a58b-1b84b6745baa";
 
     public static MauiApp CreateMauiApp()
     {
@@ -40,8 +40,10 @@ public static class MauiProgram
             .UseMaterialMauiIcons()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                fonts.AddFont("GoogleSansFlex-Regular.ttf", "GoogleSansFlex");
+                fonts.AddFont("GoogleSansFlex-Medium.ttf", "GoogleSansFlexMedium");
+                fonts.AddFont("GoogleSansFlex-SemiBold.ttf", "GoogleSansFlexSemiBold");
+                fonts.AddFont("GoogleSansFlex-Bold.ttf", "GoogleSansFlexBold");
                 fonts.AddFont("DroidSansMono.ttf", "DroidSansMono");
             })
             .ConfigureMauiHandlers(handlers =>
@@ -67,6 +69,18 @@ public static class MauiProgram
                     handler.PlatformView.ThumbTintList = null;
                     handler.PlatformView.ThumbDrawable = thumb.Mutate();
                 });
+
+                // Inputs sit inside a Border that draws the outline.
+                EntryHandler.Mapper.AppendToMapping("Borderless", (handler, _) =>
+                {
+                    handler.PlatformView.Background = null;
+                    handler.PlatformView.SetPadding(0, 0, 0, 0);
+                });
+                EditorHandler.Mapper.AppendToMapping("Borderless", (handler, _) =>
+                {
+                    handler.PlatformView.Background = null;
+                    handler.PlatformView.SetPadding(0, 0, 0, 0);
+                });
 #endif
 
 #if IOS
@@ -82,8 +96,10 @@ public static class MauiProgram
                 // the React Native demo's behavior (RN doesn't attach one
                 // by default).
                 EntryHandler.Mapper.AppendToMapping("RemoveInputAccessoryView", (handler, _) =>
-                    handler.PlatformView.InputAccessoryView = null
-                );
+                {
+                    handler.PlatformView.InputAccessoryView = null;
+                    handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None;
+                });
                 EditorHandler.Mapper.AppendToMapping("RemoveInputAccessoryView", (handler, _) =>
                     handler.PlatformView.InputAccessoryView = null
                 );
@@ -144,7 +160,7 @@ public static class MauiProgram
         OneSignal.Notifications.Clicked += (_, e) =>
         {
             LogService.Show(
-                $"Notification click: {e.Notification.NotificationId ?? "null"} {e.Notification.Title ?? ""}"
+                $"Notif click: {e.Notification.NotificationId ?? "null"} {e.Notification.Title ?? ""}"
             );
 
             // Uncomment to see the full event object
@@ -154,7 +170,7 @@ public static class MauiProgram
         OneSignal.Notifications.WillDisplay += (_, e) =>
         {
             LogService.Show(
-                $"Notification foregroundWillDisplay: {e.Notification.NotificationId ?? "null"} {e.Notification.Title ?? ""}"
+                $"Notif willDisplay: {e.Notification.NotificationId ?? "null"} {e.Notification.Title ?? ""}"
             );
 
             // Uncomment to see the full event object

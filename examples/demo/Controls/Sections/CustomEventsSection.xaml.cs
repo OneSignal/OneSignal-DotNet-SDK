@@ -42,23 +42,34 @@ public partial class CustomEventsSection : ContentView
         Dictionary<string, object>? properties
     )?> ShowTrackEventPopup(Page parentPage)
     {
-        var nameEntry = new Entry { Placeholder = "Event name", AutomationId = "event_name_input" };
-
-        var propsEntry = new Entry
-        {
-            Placeholder = "{\"key\": \"value\"} (optional)",
-            AutomationId = "event_properties_input",
-        };
+        var name = DialogInputHelper.BuildInput(
+            new DialogInputField
+            {
+                Key = "name",
+                Placeholder = "Event Name",
+                AutomationId = "event_name_input",
+            }
+        );
+        var props = DialogInputHelper.BuildInput(
+            new DialogInputField
+            {
+                Key = "properties",
+                Placeholder = "{\"key\": \"value\"} (optional)",
+                AutomationId = "event_properties_input",
+            }
+        );
+        var nameEntry = name.Input;
+        var propsEntry = props.Input;
 
         var errorLabel = new Label
         {
             Text = "Invalid JSON format",
-            TextColor = Color.FromArgb("#FF5370"),
+            TextColor = (Color)Application.Current!.Resources["OsPrimary"],
             FontSize = 12,
             IsVisible = false,
         };
 
-        var cancelButton = DialogInputHelper.ActionButton("Cancel");
+        var cancelButton = DialogInputHelper.ActionButton("Cancel", isCancel: true);
         var confirmButton = DialogInputHelper.ActionButton("Track", "event_track_button");
 
         (string name, Dictionary<string, object>? properties)? popupResult = null;
@@ -102,29 +113,17 @@ public partial class CustomEventsSection : ContentView
 
         cancelButton.Clicked += async (s, ev) => await parentPage.ClosePopupAsync();
 
-        var card = new VerticalStackLayout
-        {
-            BackgroundColor = Colors.White,
-            WidthRequest = DialogInputHelper.PopupContentWidth(parentPage),
-            Padding = new Thickness(24),
-            Spacing = 12,
-            Children =
+        var card = DialogInputHelper.BuildCard(
+            parentPage,
+            "Custom Event",
+            new VerticalStackLayout
             {
-                new Label { Text = "Track Event", FontSize = 24 },
-                new VerticalStackLayout
-                {
-                    Spacing = 8,
-                    Children = { nameEntry, propsEntry, errorLabel },
-                },
-                new HorizontalStackLayout
-                {
-                    HorizontalOptions = LayoutOptions.End,
-                    Spacing = 8,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Children = { cancelButton, confirmButton },
-                },
+                Spacing = 12,
+                Children = { name.View, props.View, errorLabel },
             },
-        };
+            cancelButton,
+            confirmButton
+        );
 
         await parentPage.ShowPopupAsync<(string, Dictionary<string, object>?)?>(
             card,

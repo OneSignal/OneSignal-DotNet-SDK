@@ -6,15 +6,14 @@
   x:Class="OneSignalDemo.Controls.Sections.AliasesSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="aliases_section">
-    <controls:SectionHeader Title="ALIASES" SectionKey="aliases" InfoTapped="OnInfoTapped" />
+    <controls:SectionHeader Title="Aliases" SectionKey="aliases" InfoTapped="OnInfoTapped" />
 
     <Border Style="{StaticResource CardBorderStyle}">
-      <VerticalStackLayout x:Name="AliasListContainer" MinimumHeightRequest="50">
+      <VerticalStackLayout x:Name="AliasListContainer">
         <Label
           x:Name="EmptyLabel"
           Text="No aliases added"
           Style="{StaticResource EmptyStateStyle}"
-          Padding="16"
           AutomationId="aliases_empty"
         />
       </VerticalStackLayout>
@@ -22,14 +21,14 @@
 
     <controls:ButtonGrid>
       <Button
-        Text="ADD ALIAS"
+        Text="Add Alias"
         Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnAddClicked"
         AutomationId="add_alias_button"
       />
       <Button
-        Text="ADD ALIASES"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Add Aliases"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnAddMultipleClicked"
         AutomationId="add_multiple_aliases_button"
       />

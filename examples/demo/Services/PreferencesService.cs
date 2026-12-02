@@ -10,6 +10,7 @@ public class PreferencesService
     private const string KeyLocationShared = "location_shared";
     private const string KeyIamPaused = "iam_paused";
     private const string KeyLanguage = "language";
+    private const string KeyJwtToken = "jwt_token";
 
     public bool ConsentRequired
     {
@@ -32,6 +33,18 @@ public class PreferencesService
                 Preferences.Remove(KeyExternalUserId);
             else
                 Preferences.Set(KeyExternalUserId, value);
+        }
+    }
+
+    public string? JwtToken
+    {
+        get => Preferences.Get(KeyJwtToken, (string?)null);
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                Preferences.Remove(KeyJwtToken);
+            else
+                Preferences.Set(KeyJwtToken, value);
         }
     }
 

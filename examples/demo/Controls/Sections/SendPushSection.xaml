@@ -7,39 +7,39 @@
 >
   <VerticalStackLayout Spacing="8" AutomationId="send_push_section">
     <controls:SectionHeader
-      Title="SEND PUSH NOTIFICATION"
+      Title="Send Push Notification"
       SectionKey="send_push"
       InfoTapped="OnInfoTapped"
     />
 
     <controls:ButtonGrid>
       <Button
-        Text="SIMPLE"
+        Text="Simple"
         Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnSimpleClicked"
         AutomationId="send_simple_button"
       />
       <Button
-        Text="WITH IMAGE"
+        Text="With Image"
         Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnWithImageClicked"
         AutomationId="send_image_button"
       />
       <Button
-        Text="WITH SOUND"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="With Sound"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnWithSoundClicked"
         AutomationId="send_sound_button"
       />
       <Button
-        Text="CUSTOM"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Custom"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnCustomClicked"
         AutomationId="send_custom_button"
       />
       <Button
-        Text="CLEAR ALL"
-        Style="{StaticResource OutlineButtonStyle}"
+        Text="Clear All"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnClearAllClicked"
         AutomationId="clear_all_button"
       />

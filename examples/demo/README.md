@@ -26,11 +26,13 @@ cp .env.example .env
 ONESIGNAL_APP_ID=
 ONESIGNAL_API_KEY=your_rest_api_key
 ONESIGNAL_ANDROID_CHANNEL_ID=
+SHOW_JWT=false
 ```
 
 - `ONESIGNAL_APP_ID`: optional. Defaults to the shared demo app.
 - `ONESIGNAL_API_KEY`: REST API key, used to update and end live activities. Sending notifications from the demo doesn't need it.
 - `ONESIGNAL_ANDROID_CHANNEL_ID`: optional Android notification channel for the sound test notification. Falls back to a built-in default channel.
+- `SHOW_JWT`: set to `true` to show the optional JWT field in the Login dialog. With a JWT, the demo fetches the user by `external_id` with it as a Bearer token.
 
 The real `.env` file is gitignored. It's bundled into the app at build time (as the `appenv` asset), so rebuild after changing it.
 

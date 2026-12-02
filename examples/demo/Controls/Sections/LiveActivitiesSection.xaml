@@ -7,20 +7,21 @@
 >
   <VerticalStackLayout Spacing="8" AutomationId="live_activities_section">
     <controls:SectionHeader
-      Title="LIVE ACTIVITIES"
+      Title="Live Activities"
       SectionKey="live_activities"
       InfoTapped="OnInfoTapped"
     />
 
     <!-- Input card -->
     <Border Style="{StaticResource CardBorderStyle}">
-      <VerticalStackLayout Padding="16,12" Spacing="0">
+      <VerticalStackLayout Spacing="4">
         <Grid ColumnDefinitions="Auto,*" HeightRequest="36">
           <Label
             Grid.Column="0"
             Text="Activity ID"
             Style="{StaticResource BodyMediumStyle}"
             TextColor="{StaticResource OsGrey600}"
+            MinimumWidthRequest="80"
             VerticalOptions="Center"
           />
           <Entry
@@ -29,7 +30,7 @@
             Text="order-1"
             HorizontalTextAlignment="End"
             BackgroundColor="Transparent"
-            TextColor="#212121"
+            TextColor="{StaticResource OsInk}"
             FontSize="14"
             AutomationId="live_activity_id_input"
             TextChanged="OnActivityIdChanged"
@@ -41,6 +42,7 @@
             Text="Order #"
             Style="{StaticResource BodyMediumStyle}"
             TextColor="{StaticResource OsGrey600}"
+            MinimumWidthRequest="80"
             VerticalOptions="Center"
           />
           <Entry
@@ -49,7 +51,7 @@
             Text="ORD-1234"
             HorizontalTextAlignment="End"
             BackgroundColor="Transparent"
-            TextColor="#212121"
+            TextColor="{StaticResource OsInk}"
             FontSize="14"
             AutomationId="live_activity_order_number_input"
             TextChanged="OnOrderNumberChanged"
@@ -61,14 +63,14 @@
     <controls:ButtonGrid>
       <Button
         x:Name="StartButton"
-        Text="START ACTIVITY"
+        Text="Start Activity"
         Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnStartClicked"
         AutomationId="start_live_activity_button"
       />
       <Button
         x:Name="UpdateButton"
-        Text="UPDATE → ON THE WAY"
+        Text="Update → On The Way"
         Style="{StaticResource PrimaryButtonStyle}"
         IsEnabled="False"
         Clicked="OnUpdateClicked"
@@ -76,8 +78,8 @@
       />
       <Button
         x:Name="EndButton"
-        Text="END ACTIVITY"
-        Style="{StaticResource OutlineButtonStyle}"
+        Text="End Activity"
+        Style="{StaticResource SecondaryButtonStyle}"
         IsEnabled="False"
         Clicked="OnEndClicked"
         AutomationId="end_live_activity_button"

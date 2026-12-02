@@ -6,15 +6,14 @@
   x:Class="OneSignalDemo.Controls.Sections.TagsSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="tags_section">
-    <controls:SectionHeader Title="TAGS" SectionKey="tags" InfoTapped="OnInfoTapped" />
+    <controls:SectionHeader Title="Tags" SectionKey="tags" InfoTapped="OnInfoTapped" />
 
     <Border Style="{StaticResource CardBorderStyle}">
-      <VerticalStackLayout x:Name="TagListContainer" MinimumHeightRequest="50">
+      <VerticalStackLayout x:Name="TagListContainer">
         <Label
           x:Name="EmptyLabel"
           Text="No tags added"
           Style="{StaticResource EmptyStateStyle}"
-          Padding="16"
           AutomationId="tags_empty"
         />
       </VerticalStackLayout>
@@ -22,21 +21,21 @@
 
     <controls:ButtonGrid>
       <Button
-        Text="ADD TAG"
+        Text="Add Tag"
         Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnAddClicked"
         AutomationId="add_tag_button"
       />
       <Button
-        Text="ADD TAGS"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Add Tags"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnAddMultipleClicked"
         AutomationId="add_multiple_tags_button"
       />
       <Button
         x:Name="RemoveSelectedButton"
-        Text="REMOVE TAGS"
-        Style="{StaticResource PrimaryButtonStyle}"
+        Text="Remove Tags"
+        Style="{StaticResource SecondaryButtonStyle}"
         IsVisible="False"
         Clicked="OnRemoveSelectedClicked"
         AutomationId="remove_tags_button"

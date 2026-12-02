@@ -44,67 +44,14 @@ public partial class TagsSection : ContentView
             return;
         }
 
-        bool first = true;
-        foreach (var tag in list)
+        for (var i = 0; i < list.Count; i++)
         {
-            if (!first)
-                TagListContainer.Children.Add(
-                    new BoxView
-                    {
-                        HeightRequest = 1,
-                        Color = Color.FromArgb("#E8EAED"),
-                        Margin = new Thickness(12, 0),
-                    }
-                );
-            first = false;
-
-            var captured = tag;
-            var row = new Grid
-            {
-                Padding = new Thickness(12, 4),
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition { Width = GridLength.Star },
-                    new ColumnDefinition { Width = GridLength.Auto },
-                },
-            };
-
-            var textStack = new VerticalStackLayout { Spacing = 2 };
-            textStack.Children.Add(
-                new Label
-                {
-                    Text = tag.Key,
-                    FontSize = 14,
-                    AutomationId = $"tags_pair_key_{tag.Key}",
-                }
+            if (i > 0)
+                TagListContainer.Children.Add(ListRows.Divider());
+            var key = list[i].Key;
+            TagListContainer.Children.Add(
+                ListRows.Pair("tags", key, list[i].Value, () => _viewModel?.RemoveTag(key))
             );
-            textStack.Children.Add(
-                new Label
-                {
-                    Text = tag.Value,
-                    FontSize = 12,
-                    TextColor = Color.FromArgb("#757575"),
-                    AutomationId = $"tags_pair_value_{tag.Key}",
-                }
-            );
-            row.Children.Add(textStack);
-
-            var deleteBtn = new Button
-            {
-                Text = "✕",
-                BackgroundColor = Colors.Transparent,
-                TextColor = Color.FromArgb("#E54B4D"),
-                Padding = new Thickness(8, 0),
-                FontSize = 18,
-                HeightRequest = 40,
-                VerticalOptions = LayoutOptions.Center,
-                AutomationId = $"tags_remove_{tag.Key}",
-            };
-            deleteBtn.Clicked += (s, e) => _viewModel?.RemoveTag(captured.Key);
-            Grid.SetColumn(deleteBtn, 1);
-            row.Children.Add(deleteBtn);
-
-            TagListContainer.Children.Add(row);
         }
     }
 

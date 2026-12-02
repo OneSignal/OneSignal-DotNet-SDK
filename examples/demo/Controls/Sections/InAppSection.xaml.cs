@@ -5,7 +5,6 @@ namespace OneSignalDemo.Controls.Sections;
 public partial class InAppSection : ContentView
 {
     private AppViewModel? _viewModel;
-    private bool _suppressToggle;
 
     public event EventHandler? InfoTapped;
 
@@ -17,27 +16,17 @@ public partial class InAppSection : ContentView
     public void Initialize(AppViewModel viewModel)
     {
         _viewModel = viewModel;
-        _suppressToggle = true;
-        IamPausedSwitch.IsToggled = viewModel.InAppMessagesPaused;
-        _suppressToggle = false;
+        IamPausedRow.IsToggled = viewModel.InAppMessagesPaused;
 
         viewModel.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(AppViewModel.InAppMessagesPaused))
-            {
-                _suppressToggle = true;
-                IamPausedSwitch.IsToggled = viewModel.InAppMessagesPaused;
-                _suppressToggle = false;
-            }
+                IamPausedRow.IsToggled = viewModel.InAppMessagesPaused;
         };
     }
 
-    private void OnIamPausedToggled(object? sender, ToggledEventArgs e)
-    {
-        if (_suppressToggle)
-            return;
+    private void OnIamPausedToggled(object? sender, ToggledEventArgs e) =>
         _viewModel?.SetIamPaused(e.Value);
-    }
 
     private void OnInfoTapped(object? sender, EventArgs e) => InfoTapped?.Invoke(this, e);
 }

@@ -45,6 +45,7 @@ public partial class SectionHeader : ContentView
         if (bindable is SectionHeader sh && newValue is string key && !string.IsNullOrEmpty(key))
         {
             sh.InfoButton.AutomationId = $"{key}_info_icon";
+            sh.InfoButton.IsVisible = true;
         }
     }
 

@@ -11,28 +11,36 @@ public sealed class DialogInputField
     public required string Placeholder { get; init; }
     public string? AutomationId { get; init; }
     public Keyboard Keyboard { get; init; } = Keyboard.Plain;
+
+    /// <summary>The confirm action stays disabled until this field is filled.</summary>
+    public bool Required { get; init; }
+
+    /// <summary>3 lines tall, growing to 5 before it scrolls (JWT fields).</summary>
+    public bool Multiline { get; init; }
 }
 
+/// <summary>Shared dialog chrome and inputs, per styles.md "Dialogs" and "Text Input Fields".</summary>
 public static class DialogInputHelper
 {
+    private const double InputFontSize = 14;
+    private const double InputLineHeight = 20;
+
+    private static ResourceDictionary Resources => Application.Current!.Resources;
+
     private static readonly PopupOptions DefaultOptions = new()
     {
         CanBeDismissedByTappingOutsideOfPopup = true,
         PageOverlayColor = Colors.Black.WithAlpha(0.54f),
         Shape = new RoundRectangle
         {
-            CornerRadius = 28,
+            CornerRadius = 24,
             StrokeThickness = 0,
             Stroke = new SolidColorBrush(Colors.Transparent),
         },
-        Shadow = new Shadow
-        {
-            Brush = new SolidColorBrush(Colors.Black),
-            Opacity = 0.12f,
-            Radius = 10,
-            Offset = new Microsoft.Maui.Graphics.Point(0, 2),
-        },
+        Shadow = null,
     };
+
+    internal static PopupOptions DialogOptions => DefaultOptions;
 
     public static async Task<string?> ShowSingleInput(
         Page parentPage,
@@ -55,6 +63,7 @@ public static class DialogInputHelper
                     Placeholder = placeholder,
                     AutomationId = entryAutomationId,
                     Keyboard = keyboard ?? Keyboard.Plain,
+                    Required = true,
                 },
             },
             confirmText,
@@ -72,8 +81,8 @@ public static class DialogInputHelper
         string? confirmAutomationId = null
     )
     {
-        var firstEntry = BuildEntry(firstField);
-        var secondEntry = BuildEntry(secondField);
+        var first = BuildInput(firstField);
+        var second = BuildInput(secondField);
 
         var row = new Grid
         {
@@ -84,9 +93,8 @@ public static class DialogInputHelper
             },
             ColumnSpacing = 8,
         };
-        row.Children.Add(firstEntry);
-        Grid.SetColumn(secondEntry, 1);
-        row.Children.Add(secondEntry);
+        row.Add(first.View, 0);
+        row.Add(second.View, 1);
 
         return ShowPopupAsync(
             parentPage,
@@ -97,8 +105,8 @@ public static class DialogInputHelper
             () =>
                 new Dictionary<string, string>(StringComparer.Ordinal)
                 {
-                    [firstField.Key] = firstEntry.Text?.Trim() ?? string.Empty,
-                    [secondField.Key] = secondEntry.Text?.Trim() ?? string.Empty,
+                    [firstField.Key] = first.Text,
+                    [secondField.Key] = second.Text,
                 }
         );
     }
@@ -114,16 +122,16 @@ public static class DialogInputHelper
         if (fields.Count == 0)
             return Task.FromResult<Dictionary<string, string>?>(null);
 
-        var entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
+        var inputs = new Dictionary<string, DialogInput>(StringComparer.Ordinal);
         var contentStack = new VerticalStackLayout { Spacing = 12 };
-
         foreach (var field in fields)
         {
-            var entry = BuildEntry(field);
-            entries[field.Key] = entry;
-            contentStack.Children.Add(entry);
+            var input = BuildInput(field);
+            inputs[field.Key] = input;
+            contentStack.Children.Add(input.View);
         }
 
+        var required = fields.Where(f => f.Required).Select(f => inputs[f.Key]).ToList();
         return ShowPopupAsync(
             parentPage,
             title,
@@ -131,11 +139,8 @@ public static class DialogInputHelper
             confirmText,
             confirmAutomationId,
             () =>
-                entries.ToDictionary(
-                    kvp => kvp.Key,
-                    kvp => kvp.Value.Text?.Trim() ?? string.Empty,
-                    StringComparer.Ordinal
-                )
+                inputs.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Text, StringComparer.Ordinal),
+            required
         );
     }
 
@@ -145,82 +150,201 @@ public static class DialogInputHelper
         View content,
         string confirmText,
         string? confirmAutomationId,
-        Func<Dictionary<string, string>> getResult
+        Func<Dictionary<string, string>> getResult,
+        IReadOnlyList<DialogInput>? required = null
     )
     {
-        var cancelButton = ActionButton("Cancel");
+        var cancelButton = ActionButton("Cancel", isCancel: true);
         var confirmButton = ActionButton(confirmText, confirmAutomationId);
+
+        if (required is { Count: > 0 })
+        {
+            void Validate() =>
+                SetActionButtonEnabled(confirmButton, required.All(i => i.Text.Length > 0));
+            foreach (var input in required)
+                input.Input.TextChanged += (s, e) => Validate();
+            Validate();
+        }
 
         cancelButton.Clicked += async (s, e) => await parentPage.ClosePopupAsync();
         confirmButton.Clicked += async (s, e) => await parentPage.ClosePopupAsync(getResult());
 
-        var card = new VerticalStackLayout
-        {
-            BackgroundColor = Colors.White,
-            WidthRequest = PopupContentWidth(parentPage),
-            Padding = new Thickness(24, 24),
-            Spacing = 12,
-            Children =
-            {
-                new Label { Text = title, FontSize = 24 },
-                content,
-                new HorizontalStackLayout
-                {
-                    HorizontalOptions = LayoutOptions.End,
-                    Spacing = 8,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Children = { cancelButton, confirmButton },
-                },
-            },
-        };
-
         var result = await parentPage.ShowPopupAsync<Dictionary<string, string>>(
-            card,
+            BuildCard(parentPage, title, content, cancelButton, confirmButton),
             DefaultOptions
         );
         return result?.Result;
     }
 
-    // IsTextPredictionEnabled / IsSpellCheckEnabled disabled to drop iOS's
-    // QuickType prediction strip (frees vertical space above the keyboard)
-    // and avoid autocorrect mangling test input like `dotnet_ios`. Mirrors
-    // react-native-onesignal/examples/demo/src/theme.ts > AppInputProps.
-    private static Entry BuildEntry(DialogInputField field) =>
-        new()
-        {
-            Placeholder = field.Placeholder,
-            AutomationId = field.AutomationId ?? string.Empty,
-            Keyboard = field.Keyboard,
-            IsTextPredictionEnabled = false,
-            IsSpellCheckEnabled = false,
-        };
+    /// <summary>Title, content and a right-aligned action row with the shared dialog spacing.</summary>
+    internal static View BuildCard(
+        Page parentPage,
+        string title,
+        View content,
+        params Button[] actions
+    ) =>
+        BuildCard(
+            parentPage,
+            new Label
+            {
+                Text = title,
+                FontFamily = "GoogleSansFlexSemiBold",
+                FontSize = 20,
+            },
+            content,
+            actions
+        );
 
-    internal static Button ActionButton(string text, string? automationId = null) =>
+    internal static View BuildCard(
+        Page parentPage,
+        View title,
+        View content,
+        params Button[] actions
+    )
+    {
+        var actionRow = new HorizontalStackLayout
+        {
+            HorizontalOptions = LayoutOptions.End,
+            Spacing = 8,
+            Padding = new Thickness(20, 12),
+        };
+        foreach (var action in actions)
+            actionRow.Children.Add(action);
+
+        return new VerticalStackLayout
+        {
+            BackgroundColor = (Color)Resources["OsCardBackground"],
+            WidthRequest = PopupContentWidth(parentPage),
+            Children =
+            {
+                new VerticalStackLayout
+                {
+                    Padding = new Thickness(20, 20, 20, 0),
+                    Spacing = 12,
+                    Children = { title, content },
+                },
+                actionRow,
+            },
+        };
+    }
+
+    internal sealed record DialogInput(View View, InputView Input)
+    {
+        public string Text => Input.Text?.Trim() ?? string.Empty;
+    }
+
+    // Prediction and spellcheck stay off: iOS's QuickType strip eats vertical space above the
+    // keyboard, and autocorrect mangles test input like `dotnet_ios`.
+    internal static DialogInput BuildInput(DialogInputField field)
+    {
+        InputView input = field.Multiline
+            ? new Editor
+            {
+                AutoSize = EditorAutoSizeOption.TextChanges,
+                MinimumHeightRequest = InputLineHeight * 3,
+                MaximumHeightRequest = InputLineHeight * 5,
+            }
+            : new Entry();
+        input.Placeholder = field.Placeholder;
+        input.AutomationId = field.AutomationId ?? string.Empty;
+        input.Keyboard = field.Keyboard;
+        input.IsTextPredictionEnabled = false;
+        input.IsSpellCheckEnabled = false;
+        input.FontSize = InputFontSize;
+        return new DialogInput(InputBorder(input), input);
+    }
+
+    /// <summary>Bordered text input: 1 osControlBorder, 2 osPrimary while focused, without a shift.</summary>
+    internal static Border InputBorder(InputView input)
+    {
+        var idle = new Thickness(12, 10);
+        var focused = new Thickness(11, 9);
+        var border = new Border
+        {
+            Stroke = (Color)Resources["OsControlBorder"],
+            StrokeThickness = 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            Padding = idle,
+            BackgroundColor = Colors.Transparent,
+            Content = input,
+        };
+        input.Focused += (s, e) =>
+        {
+            border.Stroke = (Color)Resources["OsPrimary"];
+            border.StrokeThickness = 2;
+            border.Padding = focused;
+        };
+        input.Unfocused += (s, e) =>
+        {
+            border.Stroke = (Color)Resources["OsControlBorder"];
+            border.StrokeThickness = 1;
+            border.Padding = idle;
+        };
+        return border;
+    }
+
+    /// <summary>
+    /// Radio or checkbox row per styles.md "Radio and Checkbox Rows": the control sits on the
+    /// content edge and the whole row toggles it.
+    /// </summary>
+    internal static View ChoiceRow(View control, string label, Action onTap, double fontSize = 16)
+    {
+        var row = new Grid
+        {
+            Padding = new Thickness(0, 6),
+            ColumnSpacing = 12,
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = GridLength.Auto },
+                new ColumnDefinition { Width = GridLength.Star },
+            },
+        };
+        control.VerticalOptions = LayoutOptions.Center;
+        row.Add(control, 0);
+        row.Add(
+            new Label
+            {
+                Text = label,
+                FontSize = fontSize,
+                VerticalOptions = LayoutOptions.Center,
+            },
+            1
+        );
+        row.GestureRecognizers.Add(new TapGestureRecognizer { Command = new Command(onTap) });
+        return row;
+    }
+
+    internal static Button ActionButton(
+        string text,
+        string? automationId = null,
+        bool isCancel = false
+    ) =>
         new()
         {
             Text = text,
             Style = null,
             BackgroundColor = Colors.Transparent,
-            TextColor = Color.FromArgb("#E54B4D"),
+            TextColor = (Color)Resources[isCancel ? "OsGrey700" : "OsPrimary"],
+            FontFamily = "GoogleSansFlexSemiBold",
             FontSize = 14,
             BorderWidth = 0,
             BorderColor = Colors.Transparent,
             Padding = new Thickness(12, 8),
+            MinimumHeightRequest = 0,
             AutomationId = automationId ?? string.Empty,
         };
 
     internal static Button ActionButtonDisabled(string text, string? automationId = null)
     {
         var btn = ActionButton(text, automationId);
-        btn.IsEnabled = false;
-        btn.TextColor = Color.FromArgb("#9E9E9E");
+        SetActionButtonEnabled(btn, false);
         return btn;
     }
 
     internal static void SetActionButtonEnabled(Button btn, bool enabled)
     {
         btn.IsEnabled = enabled;
-        btn.TextColor = enabled ? Color.FromArgb("#E54B4D") : Color.FromArgb("#9E9E9E");
+        btn.TextColor = (Color)Resources[enabled ? "OsPrimary" : "OsGrey500"];
     }
 
     internal static double PopupContentWidth(Page page)
@@ -232,6 +356,4 @@ public static class DialogInputHelper
                     / DeviceDisplay.Current.MainDisplayInfo.Density;
         return Math.Max(240, width - 32);
     }
-
-    internal static PopupOptions DialogOptions => DefaultOptions;
 }

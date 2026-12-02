@@ -5,7 +5,6 @@ namespace OneSignalDemo.Controls.Sections;
 public partial class AppSection : ContentView
 {
     private AppViewModel? _viewModel;
-    private bool _suppressToggle;
 
     public AppSection()
     {
@@ -16,31 +15,33 @@ public partial class AppSection : ContentView
     {
         _viewModel = viewModel;
 
-        AppIdLabel.Text = viewModel.AppId;
-        ConsentRequiredSwitch.IsToggled = viewModel.ConsentRequired;
+        SetAppId(viewModel.AppId);
+        ConsentRequiredRow.IsToggled = viewModel.ConsentRequired;
         UpdatePrivacyConsentVisibility(viewModel.ConsentRequired);
-        PrivacyConsentSwitch.IsToggled = viewModel.PrivacyConsentGiven;
+        PrivacyConsentRow.IsToggled = viewModel.PrivacyConsentGiven;
 
         viewModel.PropertyChanged += (s, e) =>
         {
             switch (e.PropertyName)
             {
                 case nameof(AppViewModel.AppId):
-                    AppIdLabel.Text = viewModel.AppId;
+                    SetAppId(viewModel.AppId);
                     break;
                 case nameof(AppViewModel.ConsentRequired):
-                    _suppressToggle = true;
-                    ConsentRequiredSwitch.IsToggled = viewModel.ConsentRequired;
-                    _suppressToggle = false;
+                    ConsentRequiredRow.IsToggled = viewModel.ConsentRequired;
                     UpdatePrivacyConsentVisibility(viewModel.ConsentRequired);
                     break;
                 case nameof(AppViewModel.PrivacyConsentGiven):
-                    _suppressToggle = true;
-                    PrivacyConsentSwitch.IsToggled = viewModel.PrivacyConsentGiven;
-                    _suppressToggle = false;
+                    PrivacyConsentRow.IsToggled = viewModel.PrivacyConsentGiven;
                     break;
             }
         };
+    }
+
+    private void SetAppId(string appId)
+    {
+        AppIdRow.Value = appId;
+        GuidanceBanner.IsVisible = appId == MauiProgram.DefaultAppId;
     }
 
     private void UpdatePrivacyConsentVisibility(bool consentRequired)
@@ -51,21 +52,13 @@ public partial class AppSection : ContentView
 
     private void OnConsentRequiredToggled(object? sender, ToggledEventArgs e)
     {
-        if (_suppressToggle)
-            return;
         _viewModel?.SetConsentRequired(e.Value);
         UpdatePrivacyConsentVisibility(e.Value);
     }
 
-    private void OnPrivacyConsentToggled(object? sender, ToggledEventArgs e)
-    {
-        if (_suppressToggle)
-            return;
+    private void OnPrivacyConsentToggled(object? sender, ToggledEventArgs e) =>
         _viewModel?.SetConsentGiven(e.Value);
-    }
 
-    private async void OnGetKeysTapped(object? sender, TappedEventArgs e)
-    {
+    private async void OnCreateAppTapped(object? sender, TappedEventArgs e) =>
         await Launcher.OpenAsync("https://onesignal.com");
-    }
 }

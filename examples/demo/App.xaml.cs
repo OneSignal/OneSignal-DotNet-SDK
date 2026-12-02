@@ -47,7 +47,7 @@ public partial class App : Application
                 {
                     Text = "DotNet",
                     TextColor = Colors.White,
-                    FontSize = 14,
+                    FontSize = 16,
                     VerticalOptions = LayoutOptions.Center,
                 },
             },

@@ -72,6 +72,13 @@ public partial class MainPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+#if IOS
+        // The list scrolls behind the home indicator, so its last item needs the inset added.
+        var bottomInset = Window?.Handler?.PlatformView is UIKit.UIWindow uiWindow
+            ? uiWindow.SafeAreaInsets.Bottom
+            : 0;
+        SectionsLayout.Padding = new Thickness(16, 16, 16, 16 + bottomInset);
+#endif
         if (_initialLoadDone)
             return;
         _initialLoadDone = true;

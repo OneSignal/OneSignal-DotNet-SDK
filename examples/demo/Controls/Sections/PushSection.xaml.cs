@@ -5,7 +5,6 @@ namespace OneSignalDemo.Controls.Sections;
 public partial class PushSection : ContentView
 {
     private AppViewModel? _viewModel;
-    private bool _suppressToggle;
 
     public event EventHandler? InfoTapped;
     public event EventHandler? PromptPushRequested;
@@ -39,23 +38,16 @@ public partial class PushSection : ContentView
     {
         if (_viewModel == null)
             return;
-        PushIdLabel.Text = _viewModel.PushSubscriptionId;
-        PushStatusLabel.Text = _viewModel.PushSubscriptionStatus;
-
-        _suppressToggle = true;
-        PushEnabledSwitch.IsToggled = _viewModel.IsPushEnabled;
-        PushEnabledSwitch.IsEnabled = _viewModel.HasNotificationPermission;
-        _suppressToggle = false;
+        PushIdRow.Value = _viewModel.PushSubscriptionId;
+        PushStatusRow.Value = _viewModel.PushSubscriptionStatus;
+        PushEnabledRow.IsToggled = _viewModel.IsPushEnabled;
+        PushEnabledRow.IsSwitchEnabled = _viewModel.HasNotificationPermission;
 
         PromptPushButton.IsVisible = !_viewModel.HasNotificationPermission;
     }
 
-    private void OnPushEnabledToggled(object? sender, ToggledEventArgs e)
-    {
-        if (_suppressToggle)
-            return;
+    private void OnPushEnabledToggled(object? sender, ToggledEventArgs e) =>
         _viewModel?.SetPushEnabled(e.Value);
-    }
 
     private void OnInfoTapped(object? sender, EventArgs e) => InfoTapped?.Invoke(this, e);
 
