@@ -4,26 +4,29 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 >
   <Color x:Key="OsPrimary">#E54B4D</Color>
-  <Color x:Key="OsPrimaryPressed">#C33F41</Color>
-  <Color x:Key="OsPrimaryTint">#1AE54B4D</Color>
-  <Color x:Key="OsSuccess">#34A853</Color>
-  <Color x:Key="OsGrey700">#616161</Color>
-  <Color x:Key="OsGrey600">#757575</Color>
-  <Color x:Key="OsGrey500">#9E9E9E</Color>
-  <Color x:Key="OsGrey400">#BDBDBD</Color>
-  <Color x:Key="OsLightBackground">#F8F9FA</Color>
+  <!-- osPrimary under a 12% black overlay -->
+  <Color x:Key="OsPrimaryPressed">#C94244</Color>
+  <Color x:Key="OsPressedOverlay">#1F000000</Color>
+  <Color x:Key="OsInk">#1F2328</Color>
+  <Color x:Key="OsGrey700">#57606A</Color>
+  <Color x:Key="OsGrey600">#6E7781</Color>
+  <Color x:Key="OsGrey500">#9AA2AC</Color>
+  <Color x:Key="OsLightBackground">#F7F7F7</Color>
   <Color x:Key="OsCardBackground">#FFFFFF</Color>
-  <Color x:Key="OsCardBorder">#1A000000</Color>
-  <Color x:Key="OsDivider">#E8EAED</Color>
-  <Color x:Key="OsWarningBackground">#FFF8E1</Color>
-  <Color x:Key="OsLogBackground">#1E1E1E</Color>
-  <Color x:Key="OsLogText">#D4D4D4</Color>
-
-  <!-- Legacy aliases kept so existing XAML references still compile -->
-  <Color x:Key="OneSignalRed">#E54B4D</Color>
-  <Color x:Key="OneSignalGreen">#34A853</Color>
-  <Color x:Key="LightBackground">#F8F9FA</Color>
-  <Color x:Key="CardBackground">#FFFFFF</Color>
-  <Color x:Key="DividerColor">#E8EAED</Color>
-  <Color x:Key="WarningBackground">#FFF8E1</Color>
+  <Color x:Key="OsCardBorder">#E5E7EB</Color>
+  <Color x:Key="OsControlBorder">#D5DAE1</Color>
+  <Color x:Key="OsDivider">#ECEEF2</Color>
+  <Color x:Key="OsSwitchTrack">#D0D5DD</Color>
+  <Color x:Key="OsNeutralBackground">#EEF0F3</Color>
+  <Color x:Key="OsWarningBackground">#FFF9E6</Color>
+  <Color x:Key="OsWarningBorder">#F2D68A</Color>
+  <Color x:Key="OsWarningIcon">#B7791F</Color>
+  <Color x:Key="OsWarningText">#6B4A12</Color>
+  <Color x:Key="OsBackdrop">#8A000000</Color>
+  <Color x:Key="OsLogBackground">#16181D</Color>
+  <Color x:Key="OsLogHeader">#1E2128</Color>
+  <Color x:Key="OsLogBorder">#14FFFFFF</Color>
+  <Color x:Key="OsLogBadge">#2B303B</Color>
+  <Color x:Key="OsLogMuted">#7E8594</Color>
+  <Color x:Key="OsLogText">#D8DEE9</Color>
 </ResourceDictionary>

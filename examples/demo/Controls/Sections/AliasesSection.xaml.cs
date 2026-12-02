@@ -44,42 +44,12 @@ public partial class AliasesSection : ContentView
             return;
         }
 
-        bool first = true;
-        foreach (var alias in list)
+        for (var i = 0; i < list.Count; i++)
         {
-            if (!first)
-            {
-                AliasListContainer.Children.Add(
-                    new BoxView
-                    {
-                        HeightRequest = 1,
-                        Color = Color.FromArgb("#E8EAED"),
-                        Margin = new Thickness(12, 0),
-                    }
-                );
-            }
-            first = false;
-
-            var row = new VerticalStackLayout { Padding = new Thickness(12, 4), Spacing = 2 };
-            row.Children.Add(
-                new Label
-                {
-                    Text = alias.Key,
-                    FontSize = 14,
-                    AutomationId = $"aliases_pair_key_{alias.Key}",
-                }
-            );
-            row.Children.Add(
-                new Label
-                {
-                    Text = alias.Value,
-                    FontSize = 12,
-                    TextColor = Color.FromArgb("#757575"),
-                    AutomationId = $"aliases_pair_value_{alias.Key}",
-                }
-            );
-
-            AliasListContainer.Children.Add(row);
+            if (i > 0)
+                AliasListContainer.Children.Add(ListRows.Divider());
+            var key = list[i].Key;
+            AliasListContainer.Children.Add(ListRows.Pair("aliases", key, list[i].Value));
         }
     }
 

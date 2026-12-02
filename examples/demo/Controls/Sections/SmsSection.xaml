@@ -9,19 +9,18 @@
     <controls:SectionHeader Title="SMS" SectionKey="sms" InfoTapped="OnInfoTapped" />
 
     <Border Style="{StaticResource CardBorderStyle}">
-      <VerticalStackLayout x:Name="SmsListContainer" MinimumHeightRequest="50">
+      <VerticalStackLayout x:Name="SmsListContainer">
         <Label
           x:Name="EmptyLabel"
           Text="No SMS added"
           Style="{StaticResource EmptyStateStyle}"
-          Padding="16"
           AutomationId="sms_empty"
         />
       </VerticalStackLayout>
     </Border>
 
     <Button
-      Text="ADD SMS"
+      Text="Add SMS"
       Style="{StaticResource PrimaryButtonStyle}"
       Clicked="OnAddSmsClicked"
       AutomationId="add_sms_button"

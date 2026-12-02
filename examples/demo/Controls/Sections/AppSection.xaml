@@ -2,106 +2,78 @@
 <ContentView
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+  xmlns:controls="clr-namespace:OneSignalDemo.Controls"
+  xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
   x:Class="OneSignalDemo.Controls.Sections.AppSection"
-  x:Name="root"
 >
   <VerticalStackLayout Spacing="8" AutomationId="app_section">
-    <!-- Section header -->
-    <Label Text="APP" Style="{StaticResource SectionHeaderStyle}" Padding="4,0,0,0" />
+    <controls:SectionHeader Title="App" />
 
-    <!-- App ID card -->
-    <Border Style="{StaticResource CardBorderStyle}">
-      <Grid Padding="12" ColumnDefinitions="Auto,*">
-        <Label
-          Grid.Column="0"
-          Text="App ID"
-          Style="{StaticResource BodyMediumStyle}"
-          VerticalOptions="Center"
+    <Border
+      x:Name="GuidanceBanner"
+      Background="{StaticResource OsWarningBackground}"
+      Stroke="{StaticResource OsWarningBorder}"
+      StrokeThickness="1"
+      StrokeShape="RoundRectangle 12"
+      Padding="12,10"
+      IsVisible="False"
+    >
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <Image
+          Source="{mi:Material Icon=InfoOutline, IconSize=16, IconColor=#B7791F}"
+          WidthRequest="16"
+          HeightRequest="16"
+          VerticalOptions="Start"
         />
-        <Label
-          Grid.Column="1"
-          x:Name="AppIdLabel"
-          Text=""
-          Style="{StaticResource BodySmallStyle}"
-          FontFamily="DroidSansMono"
-          HorizontalOptions="End"
-          VerticalOptions="Center"
-          LineBreakMode="MiddleTruncation"
-          AutomationId="app_id_value"
-        />
+        <VerticalStackLayout Grid.Column="1" Spacing="4">
+          <Label
+            Text="Set your App ID and rebuild to test all features"
+            FontSize="12"
+            TextColor="{StaticResource OsWarningText}"
+          />
+          <Label
+            Text="Create an app at onesignal.com"
+            FontFamily="GoogleSansFlexSemiBold"
+            FontSize="12"
+            TextColor="{StaticResource OsPrimary}"
+          >
+            <Label.GestureRecognizers>
+              <TapGestureRecognizer Tapped="OnCreateAppTapped" />
+            </Label.GestureRecognizers>
+          </Label>
+        </VerticalStackLayout>
       </Grid>
     </Border>
 
-    <!-- Guidance banner -->
-    <Border
-      Style="{StaticResource CardBorderStyle}"
-      Background="{StaticResource OsWarningBackground}"
-    >
-      <VerticalStackLayout Padding="12">
-        <Label
-          Text="Add your own App ID, then rebuild to fully test all functionality."
-          Style="{StaticResource BodySmallStyle}"
-        />
-        <Label
-          x:Name="GetKeysLink"
-          Text="Get your keys at onesignal.com"
-          FontSize="12"
-          TextColor="{StaticResource OsPrimary}"
-          FontAttributes="Bold"
-        >
-          <Label.GestureRecognizers>
-            <TapGestureRecognizer Tapped="OnGetKeysTapped" />
-          </Label.GestureRecognizers>
-        </Label>
-      </VerticalStackLayout>
-    </Border>
-
-    <!-- Consent card -->
     <Border Style="{StaticResource CardBorderStyle}">
       <VerticalStackLayout>
-        <!-- Consent Required toggle -->
-        <Grid Padding="12" ColumnDefinitions="*,Auto">
-          <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-            <Label Text="Consent Required" Style="{StaticResource BodyMediumStyle}" />
-            <Label
-              Text="Require consent before SDK processes data"
-              Style="{StaticResource BodySmallStyle}"
-            />
-          </VerticalStackLayout>
-          <Switch
-            Grid.Column="1"
-            x:Name="ConsentRequiredSwitch"
-            IsToggled="False"
-            Toggled="OnConsentRequiredToggled"
-            AutomationId="consent_required_toggle"
-          />
-        </Grid>
-
-        <!-- Divider + Privacy Consent (conditional) -->
+        <controls:CardKvRow
+          x:Name="AppIdRow"
+          Label="App ID"
+          ValueAutomationId="app_id_value"
+          Copyable="True"
+        />
+        <BoxView Style="{StaticResource RowDividerStyle}" />
+        <controls:ToggleRow
+          x:Name="ConsentRequiredRow"
+          Label="Consent Required"
+          Description="Require consent before SDK processes data"
+          SwitchAutomationId="consent_required_toggle"
+          Toggled="OnConsentRequiredToggled"
+        />
         <BoxView
           x:Name="ConsentDivider"
-          HeightRequest="1"
-          Color="{StaticResource OsDivider}"
+          Style="{StaticResource RowDividerStyle}"
           IsVisible="False"
-          Margin="12,0"
         />
-
-        <Grid x:Name="PrivacyConsentRow" Padding="12" ColumnDefinitions="*,Auto" IsVisible="False">
-          <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-            <Label Text="Privacy Consent" Style="{StaticResource BodyMediumStyle}" />
-            <Label
-              Text="Consent given for data collection"
-              Style="{StaticResource BodySmallStyle}"
-            />
-          </VerticalStackLayout>
-          <Switch
-            Grid.Column="1"
-            x:Name="PrivacyConsentSwitch"
-            IsToggled="False"
-            Toggled="OnPrivacyConsentToggled"
-            AutomationId="privacy_consent_toggle"
-          />
-        </Grid>
+        <controls:ToggleRow
+          x:Name="PrivacyConsentRow"
+          Label="Privacy Consent"
+          Description="Consent given for data collection"
+          SwitchAutomationId="privacy_consent_toggle"
+          IsVisible="False"
+          Toggled="OnPrivacyConsentToggled"
+        />
       </VerticalStackLayout>
     </Border>
   </VerticalStackLayout>

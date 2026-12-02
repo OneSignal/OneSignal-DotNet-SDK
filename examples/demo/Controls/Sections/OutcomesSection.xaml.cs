@@ -31,40 +31,42 @@ public partial class OutcomesSection : ContentView
         const string group = "outcome_type";
         var radioNormal = new RadioButton
         {
-            Content = "Normal Outcome",
             GroupName = group,
             IsChecked = true,
             AutomationId = "outcome_type_normal_radio",
         };
         var radioUnique = new RadioButton
         {
-            Content = "Unique Outcome",
             GroupName = group,
             AutomationId = "outcome_type_unique_radio",
         };
         var radioWithValue = new RadioButton
         {
-            Content = "Outcome with Value",
             GroupName = group,
             AutomationId = "outcome_type_value_radio",
         };
 
-        var nameEntry = new Entry
-        {
-            Placeholder = "Outcome name",
-            AutomationId = "outcome_name_input",
-        };
-        var valueEntry = new Entry
-        {
-            Placeholder = "Value (float)",
-            Keyboard = Keyboard.Numeric,
-            AutomationId = "outcome_value_input",
-        };
-        var valueContainer = new VerticalStackLayout
-        {
-            IsVisible = false,
-            Children = { valueEntry },
-        };
+        var nameInput = DialogInputHelper.BuildInput(
+            new DialogInputField
+            {
+                Key = "name",
+                Placeholder = "Outcome Name",
+                AutomationId = "outcome_name_input",
+            }
+        );
+        var value = DialogInputHelper.BuildInput(
+            new DialogInputField
+            {
+                Key = "value",
+                Placeholder = "Value",
+                Keyboard = Keyboard.Numeric,
+                AutomationId = "outcome_value_input",
+            }
+        );
+        var nameEntry = nameInput.Input;
+        var valueEntry = value.Input;
+        var valueContainer = value.View;
+        valueContainer.IsVisible = false;
 
         radioWithValue.CheckedChanged += (s, e2) => valueContainer.IsVisible = e2.Value;
         radioNormal.CheckedChanged += (s, e2) =>
@@ -78,7 +80,7 @@ public partial class OutcomesSection : ContentView
                 valueContainer.IsVisible = false;
         };
 
-        var cancelButton = DialogInputHelper.ActionButton("Cancel");
+        var cancelButton = DialogInputHelper.ActionButton("Cancel", isCancel: true);
         var sendButton = DialogInputHelper.ActionButton("Send", "outcome_send_button");
 
         string? outcomeType = null;
@@ -97,31 +99,36 @@ public partial class OutcomesSection : ContentView
             await _parentPage.ClosePopupAsync();
         };
 
-        var content = new VerticalStackLayout
-        {
-            BackgroundColor = Colors.White,
-            WidthRequest = DialogInputHelper.PopupContentWidth(_parentPage),
-            Padding = new Thickness(24),
-            Spacing = 12,
-            Children =
+        var content = DialogInputHelper.BuildCard(
+            _parentPage,
+            "Send Outcome",
+            new VerticalStackLayout
             {
-                new Label { Text = "Send Outcome", FontSize = 24 },
-                new VerticalStackLayout
+                Spacing = 12,
+                Children =
                 {
-                    Spacing = 4,
-                    Children = { radioNormal, radioUnique, radioWithValue },
-                },
-                nameEntry,
-                valueContainer,
-                new HorizontalStackLayout
-                {
-                    HorizontalOptions = LayoutOptions.End,
-                    Spacing = 8,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Children = { cancelButton, sendButton },
+                    new VerticalStackLayout
+                    {
+                        Children =
+                        {
+                            DialogInputHelper.ChoiceRow(radioNormal, "Normal Outcome", () =>
+                                radioNormal.IsChecked = true
+                            ),
+                            DialogInputHelper.ChoiceRow(radioUnique, "Unique Outcome", () =>
+                                radioUnique.IsChecked = true
+                            ),
+                            DialogInputHelper.ChoiceRow(radioWithValue, "Outcome with Value", () =>
+                                radioWithValue.IsChecked = true
+                            ),
+                        },
+                    },
+                    nameInput.View,
+                    valueContainer,
                 },
             },
-        };
+            cancelButton,
+            sendButton
+        );
 
         await _parentPage.ShowPopupAsync(content, DialogInputHelper.DialogOptions);
 

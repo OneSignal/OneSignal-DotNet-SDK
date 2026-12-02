@@ -49,80 +49,23 @@ public partial class SmsSection : ContentView
                 ? list.Take(CollapseThreshold).ToList()
                 : list.ToList();
 
-        bool first = true;
-        foreach (var sms in displayList)
+        for (var i = 0; i < displayList.Count; i++)
         {
-            if (!first)
-                SmsListContainer.Children.Add(
-                    new BoxView
-                    {
-                        HeightRequest = 1,
-                        Color = Color.FromArgb("#E8EAED"),
-                        Margin = new Thickness(12, 0),
-                    }
-                );
-            first = false;
-
-            var captured = sms;
-            var row = new Grid
-            {
-                Padding = new Thickness(12, 4),
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition { Width = GridLength.Star },
-                    new ColumnDefinition { Width = GridLength.Auto },
-                },
-            };
-
-            row.Children.Add(
-                new Label
-                {
-                    Text = sms,
-                    FontSize = 14,
-                    VerticalOptions = LayoutOptions.Center,
-                    AutomationId = $"sms_value_{sms}",
-                }
+            if (i > 0)
+                SmsListContainer.Children.Add(ListRows.Divider());
+            var value = displayList[i];
+            SmsListContainer.Children.Add(
+                ListRows.Single("sms", value, () => _viewModel?.RemoveSms(value))
             );
-
-            var deleteBtn = new Button
-            {
-                Text = "✕",
-                BackgroundColor = Colors.Transparent,
-                TextColor = Color.FromArgb("#E54B4D"),
-                Padding = new Thickness(8, 0),
-                FontSize = 18,
-                HeightRequest = 40,
-                AutomationId = $"sms_remove_{sms}",
-            };
-            deleteBtn.Clicked += (s, e) => _viewModel?.RemoveSms(captured);
-            Grid.SetColumn(deleteBtn, 1);
-            row.Children.Add(deleteBtn);
-
-            SmsListContainer.Children.Add(row);
         }
 
         if (!_expanded && list.Count > CollapseThreshold)
         {
-            var more = list.Count - CollapseThreshold;
-            var moreLabel = new Label
-            {
-                Text = $"{more} more",
-                TextColor = Color.FromArgb("#E54B4D"),
-                FontAttributes = FontAttributes.Bold,
-                Padding = new Thickness(12, 4),
-                FontSize = 14,
-            };
-            moreLabel.GestureRecognizers.Add(
-                new TapGestureRecognizer
+            SmsListContainer.Children.Add(ListRows.MoreLink(list.Count - CollapseThreshold, () =>
                 {
-                    Command = new Command(() =>
-                    {
-                        _expanded = true;
-                        RebuildList();
-                    }),
-                }
-            );
-            SmsListContainer.Children.Add(moreLabel);
+                    _expanded = true;
+                    RebuildList();
+                }));
         }
     }
 

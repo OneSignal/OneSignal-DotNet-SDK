@@ -82,7 +82,7 @@ SDK reference via project reference:
 - Loader: `Services/DotEnv.cs` (custom, no third-party env package).
 - Files: `.env` and `.env.example` at the demo root.
 - Bundled as a `MauiAsset` with `LogicalName="appenv"` (Android's aapt2 silently drops assets whose name starts with `.`; the workaround is documented inline in `demo.csproj` and `DotEnv.cs`).
-- Loaded keys: `ONESIGNAL_APP_ID`, `ONESIGNAL_API_KEY`, `ONESIGNAL_ANDROID_CHANNEL_ID`.
+- Loaded keys: `ONESIGNAL_APP_ID`, `ONESIGNAL_API_KEY`, `ONESIGNAL_ANDROID_CHANNEL_ID`, `SHOW_JWT` (read through `Services/AppConfig.cs`).
 - `MauiProgram.cs` calls `DotEnv.Load()` after `builder.Build()`. When `ONESIGNAL_APP_ID` is missing or empty, it falls back to the shared demo app (`1154c350-e715-4b71-a58b-1b84b6745baa`).
 
 ---
@@ -93,7 +93,7 @@ Call the static `OneSignal` class from `OneSignalSDK.DotNet` directly inside `Ap
 
 | Operation | SDK Call |
 |---|---|
-| LoginUser(externalUserId) | `OneSignal.Login(externalUserId)` |
+| LoginUser(externalUserId, jwt?) | `OneSignal.Login(externalUserId, jwt)` |
 | LogoutUser() | `OneSignal.Logout()` |
 | SetLanguage(code) | `OneSignal.User.Language = code` (empty string restores the device language) |
 | AddAlias(label, id) | `OneSignal.User.AddAlias(label, id)` |

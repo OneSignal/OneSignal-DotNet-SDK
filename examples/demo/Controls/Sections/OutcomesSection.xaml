@@ -6,14 +6,10 @@
   x:Class="OneSignalDemo.Controls.Sections.OutcomesSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="outcomes_section">
-    <controls:SectionHeader
-      Title="OUTCOME EVENTS"
-      SectionKey="outcomes"
-      InfoTapped="OnInfoTapped"
-    />
+    <controls:SectionHeader Title="Outcomes" SectionKey="outcomes" InfoTapped="OnInfoTapped" />
 
     <Button
-      Text="SEND OUTCOME"
+      Text="Send Outcome"
       Style="{StaticResource PrimaryButtonStyle}"
       Clicked="OnSendOutcomeClicked"
       AutomationId="send_outcome_button"

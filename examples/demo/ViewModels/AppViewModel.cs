@@ -25,16 +25,13 @@ public partial class AppViewModel : ObservableObject
     private bool _privacyConsentGiven;
 
     [ObservableProperty]
-    private string _userStatus = "Anonymous";
-
-    [ObservableProperty]
     private string _externalIdDisplay = "—";
 
     [ObservableProperty]
     private bool _isLoggedIn;
 
     [ObservableProperty]
-    private string _loginButtonText = "LOGIN USER";
+    private string _loginButtonText = "Login User";
 
     [ObservableProperty]
     private string _oneSignalId = "—";
@@ -82,7 +79,7 @@ public partial class AppViewModel : ObservableObject
     private int _liveActivityStatusIndex;
 
     [ObservableProperty]
-    private string _liveActivityUpdateButtonText = "UPDATE → ON THE WAY";
+    private string _liveActivityUpdateButtonText = "Update → On The Way";
 
     [ObservableProperty]
     private bool _isLiveActivityUpdating;
@@ -171,21 +168,21 @@ public partial class AppViewModel : ObservableObject
     private void UpdateUserStatus(string? externalId)
     {
         var loggedIn = !string.IsNullOrEmpty(externalId);
-        LoginButtonText = loggedIn ? "SWITCH USER" : "LOGIN USER";
-        UserStatus = loggedIn ? "Logged In" : "Anonymous";
+        LoginButtonText = loggedIn ? "Switch User" : "Login User";
         ExternalIdDisplay = loggedIn ? externalId! : "—";
         IsLoggedIn = loggedIn;
     }
 
     // Login
-    [RelayCommand]
-    public async Task LoginUserAsync(string externalUserId)
+    public async Task LoginUserAsync(string externalUserId, string? jwt = null)
     {
         if (string.IsNullOrWhiteSpace(externalUserId))
             return;
         IsLoading = true;
         ClearUserData();
-        OneSignal.Login(externalUserId);
+        // Cached before Login so the fetch its user-state change triggers finds the token.
+        _prefs.JwtToken = jwt;
+        OneSignal.Login(externalUserId, jwt);
         _prefs.ExternalUserId = externalUserId;
         ResetLanguagePicker();
         UpdateUserStatus(externalUserId);
@@ -199,6 +196,7 @@ public partial class AppViewModel : ObservableObject
         IsLoading = true;
         OneSignal.Logout();
         _prefs.ExternalUserId = null;
+        _prefs.JwtToken = null;
         ClearUserData();
         UpdateUserStatus(null);
         ResetLanguagePicker();
@@ -611,8 +609,10 @@ public partial class AppViewModel : ObservableObject
         if (nextIndex >= OrderStatuses.Length)
             nextIndex = 0;
 
-        var nextStatus = OrderStatuses[nextIndex].Status.ToUpper().Replace('_', ' ');
-        LiveActivityUpdateButtonText = $"UPDATE → {nextStatus}";
+        var nextStatus = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(
+            OrderStatuses[nextIndex].Status.Replace('_', ' ')
+        );
+        LiveActivityUpdateButtonText = $"Update → {nextStatus}";
     }
 
     // Consent
@@ -710,11 +710,18 @@ public partial class AppViewModel : ObservableObject
 
         try
         {
+            // Identity-verified apps reject unauthenticated lookups, and a logged-in user there
+            // always has a JWT, so a cached token selects the signed external_id lookup.
+            var externalId = OneSignal.User.ExternalId;
+            var jwt = string.IsNullOrEmpty(externalId) ? null : _prefs.JwtToken;
             var onesignalId = OneSignal.User.OneSignalId;
-            if (string.IsNullOrEmpty(onesignalId))
+            if (jwt == null && string.IsNullOrEmpty(onesignalId))
                 return;
 
-            var userData = await _apiService.FetchUserAsync(onesignalId);
+            var userData =
+                jwt != null
+                    ? await _apiService.FetchUserByExternalIdAsync(externalId!, jwt)
+                    : await _apiService.FetchUserAsync(onesignalId!);
             if (userData == null)
                 return;
 

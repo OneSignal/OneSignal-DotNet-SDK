@@ -8,6 +8,7 @@
   x:Class="OneSignalDemo.Pages.MainPage"
   Title="DotNet"
   BackgroundColor="{StaticResource OsLightBackground}"
+  SafeAreaEdges="Container,Container,Container,None"
 >
   <ContentPage.Behaviors>
     <toolkit:StatusBarBehavior
@@ -16,11 +17,11 @@
     />
   </ContentPage.Behaviors>
 
-  <Grid RowDefinitions="Auto,*">
+  <Grid RowDefinitions="Auto,*" SafeAreaEdges="None">
     <controls:LogView Grid.Row="0" />
 
-    <ScrollView Grid.Row="1" AutomationId="main_scroll_view">
-      <VerticalStackLayout Padding="16,24" Spacing="24">
+    <ScrollView Grid.Row="1" AutomationId="main_scroll_view" SafeAreaEdges="None">
+      <VerticalStackLayout x:Name="SectionsLayout" Padding="16,16,16,16" Spacing="20">
         <sections:AppSection x:Name="AppSectionControl" />
         <sections:UserSection x:Name="UserSectionControl" />
         <sections:PushSection x:Name="PushSectionControl" />
@@ -37,13 +38,11 @@
         <sections:LocationSection x:Name="LocationSectionControl" />
         <sections:LiveActivitiesSection x:Name="LiveActivitiesSectionControl" IsVisible="False" />
 
-        <!-- Next Screen button -->
         <Button
-          Text="NEXT SCREEN"
-          Style="{StaticResource PrimaryButtonStyle}"
+          Text="Next Screen"
+          Style="{StaticResource SecondaryButtonStyle}"
           Clicked="OnNextActivityClicked"
           AutomationId="next_screen_button"
-          Margin="0,0,0,16"
         />
       </VerticalStackLayout>
     </ScrollView>

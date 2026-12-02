@@ -11,13 +11,14 @@ public static class TooltipDialogHelper
         var okButton = DialogInputHelper.ActionButton("OK", "tooltip_ok_button");
         okButton.Clicked += async (s, e) => await parentPage.ClosePopupAsync();
 
+        var grey = (Color)Application.Current!.Resources["OsGrey600"];
         var contentStack = new VerticalStackLayout { Spacing = 8 };
         contentStack.Children.Add(
             new Label
             {
                 Text = tooltip.Description,
                 FontSize = 14,
-                TextColor = Color.FromArgb("#5F6368"),
+                TextColor = grey,
                 AutomationId = "tooltip_description",
             }
         );
@@ -31,7 +32,7 @@ public static class TooltipDialogHelper
                     {
                         Text = option.Name,
                         FontSize = 14,
-                        FontAttributes = FontAttributes.Bold,
+                        FontFamily = "GoogleSansFlexSemiBold",
                     }
                 );
                 contentStack.Children.Add(
@@ -39,37 +40,25 @@ public static class TooltipDialogHelper
                     {
                         Text = option.Description,
                         FontSize = 13,
-                        TextColor = Color.FromArgb("#5F6368"),
+                        TextColor = grey,
                         Margin = new Thickness(0, 0, 0, 4),
                     }
                 );
             }
         }
 
-        var card = new VerticalStackLayout
-        {
-            BackgroundColor = Colors.White,
-            WidthRequest = DialogInputHelper.PopupContentWidth(parentPage),
-            Padding = new Thickness(24, 24),
-            Spacing = 12,
-            Children =
+        var card = DialogInputHelper.BuildCard(
+            parentPage,
+            new Label
             {
-                new Label
-                {
-                    Text = tooltip.Title,
-                    FontSize = 24,
-                    AutomationId = "tooltip_title",
-                },
-                new ScrollView { MaximumHeightRequest = 400, Content = contentStack },
-                new HorizontalStackLayout
-                {
-                    HorizontalOptions = LayoutOptions.End,
-                    Spacing = 8,
-                    Padding = new Thickness(0, 8, 0, 0),
-                    Children = { okButton },
-                },
+                Text = tooltip.Title,
+                FontFamily = "GoogleSansFlexSemiBold",
+                FontSize = 20,
+                AutomationId = "tooltip_title",
             },
-        };
+            new ScrollView { MaximumHeightRequest = 400, Content = contentStack },
+            okButton
+        );
 
         await parentPage.ShowPopupAsync(card, DialogInputHelper.DialogOptions);
     }

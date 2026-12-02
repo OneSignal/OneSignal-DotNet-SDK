@@ -7,17 +7,24 @@
     <Setter Property="Background" Value="{StaticResource OsCardBackground}" />
     <Setter Property="StrokeShape" Value="RoundRectangle 12" />
     <Setter Property="Stroke" Value="{StaticResource OsCardBorder}" />
-    <Setter Property="StrokeThickness" Value="2" />
-    <Setter Property="Padding" Value="0" />
+    <Setter Property="StrokeThickness" Value="1" />
+    <Setter Property="Padding" Value="16,12" />
   </Style>
 
-  <Style TargetType="Button" x:Key="PrimaryButtonStyle">
+  <Style TargetType="Button" x:Key="BaseButtonStyle">
+    <Setter Property="FontFamily" Value="GoogleSansFlexMedium" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="HeightRequest" Value="40" />
+    <Setter Property="MinimumHeightRequest" Value="40" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="LineBreakMode" Value="NoWrap" />
+    <Setter Property="HorizontalOptions" Value="Fill" />
+  </Style>
+
+  <Style TargetType="Button" x:Key="PrimaryButtonStyle" BasedOn="{StaticResource BaseButtonStyle}">
     <Setter Property="BackgroundColor" Value="{StaticResource OsPrimary}" />
     <Setter Property="TextColor" Value="White" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="FontAttributes" Value="Bold" />
-    <Setter Property="HeightRequest" Value="48" />
-    <Setter Property="HorizontalOptions" Value="Fill" />
     <Setter Property="VisualStateManager.VisualStateGroups">
       <VisualStateGroupList>
         <VisualStateGroup x:Name="CommonStates">
@@ -29,8 +36,8 @@
           </VisualState>
           <VisualState x:Name="Disabled">
             <VisualState.Setters>
-              <Setter Property="BackgroundColor" Value="{StaticResource OsGrey400}" />
-              <Setter Property="TextColor" Value="White" />
+              <Setter Property="BackgroundColor" Value="{StaticResource OsNeutralBackground}" />
+              <Setter Property="TextColor" Value="{StaticResource OsGrey500}" />
             </VisualState.Setters>
           </VisualState>
         </VisualStateGroup>
@@ -38,31 +45,27 @@
     </Setter>
   </Style>
 
-  <Style TargetType="Button" x:Key="OutlineButtonStyle">
+  <Style
+    TargetType="Button"
+    x:Key="SecondaryButtonStyle"
+    BasedOn="{StaticResource BaseButtonStyle}"
+  >
     <Setter Property="BackgroundColor" Value="Transparent" />
-    <Setter Property="TextColor" Value="{StaticResource OsPrimary}" />
-    <Setter Property="BorderColor" Value="{StaticResource OsPrimary}" />
+    <Setter Property="TextColor" Value="{StaticResource OsInk}" />
+    <Setter Property="BorderColor" Value="{StaticResource OsControlBorder}" />
     <Setter Property="BorderWidth" Value="1.5" />
-    <Setter Property="CornerRadius" Value="8" />
-    <Setter Property="FontAttributes" Value="Bold" />
-    <Setter Property="HeightRequest" Value="48" />
-    <Setter Property="HorizontalOptions" Value="Fill" />
     <Setter Property="VisualStateManager.VisualStateGroups">
       <VisualStateGroupList>
         <VisualStateGroup x:Name="CommonStates">
           <VisualState x:Name="Normal" />
           <VisualState x:Name="Pressed">
             <VisualState.Setters>
-              <Setter Property="BackgroundColor" Value="{StaticResource OsPrimaryTint}" />
-              <Setter Property="TextColor" Value="{StaticResource OsPrimaryPressed}" />
-              <Setter Property="BorderColor" Value="{StaticResource OsPrimaryPressed}" />
+              <Setter Property="BackgroundColor" Value="{StaticResource OsPressedOverlay}" />
             </VisualState.Setters>
           </VisualState>
           <VisualState x:Name="Disabled">
             <VisualState.Setters>
-              <Setter Property="BackgroundColor" Value="Transparent" />
-              <Setter Property="TextColor" Value="{StaticResource OsGrey400}" />
-              <Setter Property="BorderColor" Value="{StaticResource OsGrey400}" />
+              <Setter Property="TextColor" Value="{StaticResource OsGrey500}" />
             </VisualState.Setters>
           </VisualState>
         </VisualStateGroup>
@@ -71,26 +74,38 @@
   </Style>
 
   <Style TargetType="Button">
+    <Setter Property="FontFamily" Value="GoogleSansFlexMedium" />
     <Setter Property="TextTransform" Value="None" />
   </Style>
 
   <Style TargetType="Switch">
     <Setter Property="OnColor" Value="{StaticResource OsPrimary}" />
+    <Setter Property="ThumbColor" Value="White" />
   </Style>
 
   <Style TargetType="Label">
-    <Setter Property="TextColor" Value="Black" />
+    <Setter Property="FontFamily" Value="GoogleSansFlex" />
+    <Setter Property="TextColor" Value="{StaticResource OsInk}" />
   </Style>
 
   <Style TargetType="Entry">
-    <Setter Property="PlaceholderColor" Value="{StaticResource OsGrey600}" />
+    <Setter Property="FontFamily" Value="GoogleSansFlex" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="TextColor" Value="{StaticResource OsInk}" />
+    <Setter Property="PlaceholderColor" Value="{StaticResource OsGrey500}" />
+  </Style>
+
+  <Style TargetType="Editor">
+    <Setter Property="FontFamily" Value="GoogleSansFlex" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="TextColor" Value="{StaticResource OsInk}" />
+    <Setter Property="PlaceholderColor" Value="{StaticResource OsGrey500}" />
   </Style>
 
   <Style TargetType="Label" x:Key="SectionHeaderStyle">
-    <Setter Property="FontAttributes" Value="Bold" />
-    <Setter Property="TextColor" Value="{StaticResource OsGrey700}" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="CharacterSpacing" Value="0.5" />
+    <Setter Property="FontFamily" Value="GoogleSansFlexSemiBold" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="TextColor" Value="{StaticResource OsInk}" />
   </Style>
 
   <Style TargetType="Label" x:Key="BodyLargeStyle">
@@ -101,20 +116,32 @@
     <Setter Property="FontSize" Value="14" />
   </Style>
 
+  <Style TargetType="Label" x:Key="RowLabelStyle">
+    <Setter Property="FontFamily" Value="GoogleSansFlexMedium" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <Style TargetType="Label" x:Key="RowValueStyle">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextColor" Value="{StaticResource OsGrey700}" />
+  </Style>
+
   <Style TargetType="Label" x:Key="BodySmallStyle">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="TextColor" Value="{StaticResource OsGrey600}" />
   </Style>
 
-  <Style TargetType="Label" x:Key="LabelSmallStyle">
-    <Setter Property="FontSize" Value="11" />
+  <Style TargetType="Label" x:Key="EmptyStateStyle">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="TextColor" Value="{StaticResource OsGrey500}" />
+    <Setter Property="HeightRequest" Value="20" />
+    <Setter Property="HorizontalOptions" Value="Center" />
+    <Setter Property="VerticalTextAlignment" Value="Center" />
   </Style>
 
-  <Style TargetType="Label" x:Key="EmptyStateStyle">
-    <Setter Property="TextColor" Value="{StaticResource OsGrey600}" />
-    <Setter Property="FontSize" Value="14" />
-    <Setter Property="HorizontalOptions" Value="Center" />
-    <Setter Property="VerticalOptions" Value="Center" />
-    <Setter Property="Padding" Value="0,12" />
+  <Style TargetType="BoxView" x:Key="RowDividerStyle">
+    <Setter Property="HeightRequest" Value="1" />
+    <Setter Property="Color" Value="{StaticResource OsDivider}" />
+    <Setter Property="Margin" Value="0,8" />
   </Style>
 </ResourceDictionary>

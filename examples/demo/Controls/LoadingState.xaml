@@ -7,10 +7,10 @@
   <ActivityIndicator
     IsRunning="True"
     Color="{StaticResource OsPrimary}"
-    HeightRequest="20"
-    WidthRequest="20"
+    HeightRequest="18"
+    WidthRequest="18"
+    Margin="0,1"
     HorizontalOptions="Center"
     VerticalOptions="Center"
-    Margin="0,16"
   />
 </ContentView>

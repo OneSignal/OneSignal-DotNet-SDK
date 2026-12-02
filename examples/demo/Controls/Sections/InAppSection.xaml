@@ -6,22 +6,16 @@
   x:Class="OneSignalDemo.Controls.Sections.InAppSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="iam_section">
-    <controls:SectionHeader Title="IN-APP MESSAGING" SectionKey="iam" InfoTapped="OnInfoTapped" />
+    <controls:SectionHeader Title="In-App Messaging" SectionKey="iam" InfoTapped="OnInfoTapped" />
 
     <Border Style="{StaticResource CardBorderStyle}">
-      <Grid Padding="12" ColumnDefinitions="*,Auto">
-        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-          <Label Text="Pause In-App Messages" Style="{StaticResource BodyMediumStyle}" />
-          <Label Text="Toggle in-app message display" Style="{StaticResource BodySmallStyle}" />
-        </VerticalStackLayout>
-        <Switch
-          Grid.Column="1"
-          x:Name="IamPausedSwitch"
-          IsToggled="False"
-          Toggled="OnIamPausedToggled"
-          AutomationId="pause_iam_toggle"
-        />
-      </Grid>
+      <controls:ToggleRow
+        x:Name="IamPausedRow"
+        Label="Pause In-App Messages"
+        Description="Toggle in-app message display"
+        SwitchAutomationId="pause_iam_toggle"
+        Toggled="OnIamPausedToggled"
+      />
     </Border>
   </VerticalStackLayout>
 </ContentView>

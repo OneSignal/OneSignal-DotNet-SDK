@@ -4,53 +4,72 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
   x:Class="OneSignalDemo.Controls.LogView"
-  x:Name="self"
   AutomationId="log_view"
   BackgroundColor="{StaticResource OsLogBackground}"
 >
   <VerticalStackLayout>
-    <Grid HeightRequest="24" Padding="16,0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+    <Grid
+      HeightRequest="28"
+      Padding="16,0,8,0"
+      BackgroundColor="{StaticResource OsLogHeader}"
+      ColumnDefinitions="Auto,Auto,*,Auto,Auto"
+      ColumnSpacing="0"
+    >
       <Label
-        x:Name="HeaderLabel"
-        Text="LOGS (0)"
-        FontFamily="DroidSansMono"
-        FontSize="11"
-        FontAttributes="Bold"
-        CharacterSpacing="0.5"
-        TextColor="{StaticResource OsGrey500}"
+        Text="Logs"
+        FontFamily="GoogleSansFlexSemiBold"
+        FontSize="13"
+        TextColor="{StaticResource OsLogText}"
         VerticalOptions="Center"
       />
-      <ImageButton
+      <Border
         Grid.Column="1"
+        Margin="6,0,0,0"
+        Padding="6,1"
+        BackgroundColor="{StaticResource OsLogBadge}"
+        StrokeThickness="0"
+        StrokeShape="RoundRectangle 8"
+        VerticalOptions="Center"
+      >
+        <Label
+          x:Name="CountLabel"
+          Text="0"
+          FontFamily="GoogleSansFlexSemiBold"
+          FontSize="10"
+          TextColor="{StaticResource OsLogMuted}"
+        />
+      </Border>
+      <ImageButton
+        Grid.Column="3"
         AutomationId="log_clear_button"
         SemanticProperties.Description="Clear logs"
-        Source="{mi:Material Icon=Delete, IconSize=14, IconColor=#9E9E9E}"
+        Source="{mi:Material Icon=Delete, IconSize=14, IconColor=#7E8594}"
         Aspect="Center"
-        WidthRequest="24"
-        HeightRequest="24"
+        WidthRequest="32"
+        HeightRequest="28"
         Padding="0"
         BackgroundColor="Transparent"
-        VerticalOptions="Center"
         Clicked="OnClearClicked"
       />
       <ImageButton
-        Grid.Column="2"
+        Grid.Column="4"
         x:Name="ToggleButton"
         AutomationId="log_toggle_button"
         SemanticProperties.Description="Collapse logs"
-        Source="{mi:Material Icon=ExpandLess, IconSize=18, IconColor=#9E9E9E}"
+        Source="{mi:Material Icon=ExpandLess, IconSize=18, IconColor=#7E8594}"
         Aspect="Center"
-        WidthRequest="24"
-        HeightRequest="24"
+        WidthRequest="32"
+        HeightRequest="28"
         Padding="0"
         BackgroundColor="Transparent"
-        VerticalOptions="Center"
         Clicked="OnToggleClicked"
       />
     </Grid>
 
+    <BoxView x:Name="HeaderDivider" HeightRequest="1" Color="{StaticResource OsLogBorder}" />
+
     <ScrollView x:Name="LogScroll" HeightRequest="100">
-      <VerticalStackLayout x:Name="EntriesLayout" Padding="16,0,16,6" />
+      <VerticalStackLayout x:Name="EntriesLayout" Padding="16,3" />
     </ScrollView>
   </VerticalStackLayout>
 </ContentView>

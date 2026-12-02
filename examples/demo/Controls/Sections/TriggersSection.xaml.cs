@@ -38,67 +38,14 @@ public partial class TriggersSection : ContentView
             return;
         }
 
-        bool first = true;
-        foreach (var trigger in list!)
+        for (var i = 0; i < list!.Count; i++)
         {
-            if (!first)
-                TriggerListContainer.Children.Add(
-                    new BoxView
-                    {
-                        HeightRequest = 1,
-                        Color = Color.FromArgb("#E8EAED"),
-                        Margin = new Thickness(12, 0),
-                    }
-                );
-            first = false;
-
-            var captured = trigger;
-            var row = new Grid
-            {
-                Padding = new Thickness(12, 4),
-                ColumnDefinitions =
-                {
-                    new ColumnDefinition { Width = GridLength.Star },
-                    new ColumnDefinition { Width = GridLength.Auto },
-                },
-            };
-
-            var textStack = new VerticalStackLayout { Spacing = 2 };
-            textStack.Children.Add(
-                new Label
-                {
-                    Text = trigger.Key,
-                    FontSize = 14,
-                    AutomationId = $"triggers_pair_key_{trigger.Key}",
-                }
+            if (i > 0)
+                TriggerListContainer.Children.Add(ListRows.Divider());
+            var key = list[i].Key;
+            TriggerListContainer.Children.Add(
+                ListRows.Pair("triggers", key, list[i].Value, () => _viewModel?.RemoveTrigger(key))
             );
-            textStack.Children.Add(
-                new Label
-                {
-                    Text = trigger.Value,
-                    FontSize = 12,
-                    TextColor = Color.FromArgb("#757575"),
-                    AutomationId = $"triggers_pair_value_{trigger.Key}",
-                }
-            );
-            row.Children.Add(textStack);
-
-            var deleteBtn = new Button
-            {
-                Text = "✕",
-                BackgroundColor = Colors.Transparent,
-                TextColor = Color.FromArgb("#E54B4D"),
-                Padding = new Thickness(8, 0),
-                FontSize = 18,
-                HeightRequest = 40,
-                VerticalOptions = LayoutOptions.Center,
-                AutomationId = $"triggers_remove_{trigger.Key}",
-            };
-            deleteBtn.Clicked += (s, e) => _viewModel?.RemoveTrigger(captured.Key);
-            Grid.SetColumn(deleteBtn, 1);
-            row.Children.Add(deleteBtn);
-
-            TriggerListContainer.Children.Add(row);
         }
     }
 

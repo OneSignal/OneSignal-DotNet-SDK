@@ -6,7 +6,6 @@ namespace OneSignalDemo.Controls.Sections;
 public partial class LocationSection : ContentView
 {
     private AppViewModel? _viewModel;
-    private bool _suppressToggle;
 
     public event EventHandler? InfoTapped;
 
@@ -18,27 +17,17 @@ public partial class LocationSection : ContentView
     public void Initialize(AppViewModel viewModel)
     {
         _viewModel = viewModel;
-        _suppressToggle = true;
-        LocationSharedSwitch.IsToggled = viewModel.LocationShared;
-        _suppressToggle = false;
+        LocationSharedRow.IsToggled = viewModel.LocationShared;
 
         viewModel.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(AppViewModel.LocationShared))
-            {
-                _suppressToggle = true;
-                LocationSharedSwitch.IsToggled = viewModel.LocationShared;
-                _suppressToggle = false;
-            }
+                LocationSharedRow.IsToggled = viewModel.LocationShared;
         };
     }
 
-    private void OnLocationSharedToggled(object? sender, ToggledEventArgs e)
-    {
-        if (_suppressToggle)
-            return;
+    private void OnLocationSharedToggled(object? sender, ToggledEventArgs e) =>
         _viewModel?.SetLocationSharedValue(e.Value);
-    }
 
     private void OnPromptLocationClicked(object? sender, EventArgs e)
     {

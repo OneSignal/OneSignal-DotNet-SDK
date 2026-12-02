@@ -11,8 +11,9 @@ internal sealed record DropdownItem(
     bool IsSelected
 )
 {
-    public Color TextColor => IsSelected ? Color.FromArgb("#E54B4D") : Color.FromArgb("#212121");
-    public FontAttributes FontAttributes => IsSelected ? FontAttributes.Bold : FontAttributes.None;
+    public Color TextColor =>
+        (Color)Application.Current!.Resources[IsSelected ? "OsPrimary" : "OsInk"];
+    public string FontFamily => IsSelected ? "GoogleSansFlexSemiBold" : "GoogleSansFlex";
 }
 
 // Page-level overlay so the menu can draw over every section and be dismissed
@@ -144,7 +145,7 @@ public sealed class DropdownMenu : Grid
         };
         label.SetBinding(Label.TextProperty, nameof(DropdownItem.Label));
         label.SetBinding(Label.TextColorProperty, nameof(DropdownItem.TextColor));
-        label.SetBinding(Label.FontAttributesProperty, nameof(DropdownItem.FontAttributes));
+        label.SetBinding(Label.FontFamilyProperty, nameof(DropdownItem.FontFamily));
         label.SetBinding(AutomationIdProperty, nameof(DropdownItem.AutomationId));
 
         // Suppress the platform selection highlight; the menu closes on select.

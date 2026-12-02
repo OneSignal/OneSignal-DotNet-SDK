@@ -6,23 +6,25 @@
   x:Class="OneSignalDemo.Controls.SectionHeader"
   x:Name="self"
 >
-  <Grid ColumnDefinitions="*,Auto" Padding="4,0,0,0">
+  <Grid ColumnDefinitions="*,Auto" HeightRequest="24">
     <Label
       Grid.Column="0"
       Text="{Binding Title, Source={x:Reference self}}"
       Style="{StaticResource SectionHeaderStyle}"
       VerticalOptions="Center"
     />
+    <!-- 48 target, glyph aligned with the card's right edge -->
     <ImageButton
       Grid.Column="1"
       x:Name="InfoButton"
-      Source="{mi:Material Icon=InfoOutline, IconSize=20, IconColor=#9E9E9E}"
+      Source="{mi:Material Icon=InfoOutline, IconSize=18, IconColor=#6E7781}"
       Aspect="Center"
-      WidthRequest="32"
-      HeightRequest="32"
+      WidthRequest="48"
+      HeightRequest="48"
       Padding="0"
-      Margin="0,0,-11,0"
+      Margin="-15,-12"
       BackgroundColor="Transparent"
+      IsVisible="False"
       Clicked="OnInfoTappedInternal"
     />
   </Grid>

@@ -7,13 +7,13 @@
 >
   <VerticalStackLayout Spacing="8" AutomationId="custom_events_section">
     <controls:SectionHeader
-      Title="CUSTOM EVENTS"
+      Title="Custom Events"
       SectionKey="custom_events"
       InfoTapped="OnInfoTapped"
     />
 
     <Button
-      Text="TRACK EVENT"
+      Text="Track Event"
       Style="{StaticResource PrimaryButtonStyle}"
       Clicked="OnTrackEventClicked"
       AutomationId="track_event_button"

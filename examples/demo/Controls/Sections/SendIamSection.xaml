@@ -7,68 +7,57 @@
 >
   <VerticalStackLayout Spacing="8" AutomationId="send_iam_section">
     <controls:SectionHeader
-      Title="SEND IN-APP MESSAGE"
+      Title="Send In-App Message"
       SectionKey="send_iam"
       InfoTapped="OnInfoTapped"
     />
 
     <controls:ButtonGrid>
-      <controls:ButtonGrid.Resources>
-        <Style
-          TargetType="Button"
-          x:Key="IamTypeButtonStyle"
-          BasedOn="{StaticResource PrimaryButtonStyle}"
-        >
-          <Setter Property="FontSize" Value="13" />
-          <Setter Property="Padding" Value="8,0" />
-          <Setter Property="LineBreakMode" Value="NoWrap" />
-        </Style>
-      </controls:ButtonGrid.Resources>
       <Button
-        Text="TOP"
-        Style="{StaticResource IamTypeButtonStyle}"
+        Text="Top"
+        Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnTopBannerTapped"
         AutomationId="send_iam_top_banner_button"
       />
       <Button
-        Text="BOTTOM"
-        Style="{StaticResource IamTypeButtonStyle}"
-        Clicked="OnBottomBannerTapped"
-        AutomationId="send_iam_bottom_banner_button"
-      />
-      <Button
-        Text="CENTER"
-        Style="{StaticResource IamTypeButtonStyle}"
+        Text="Center"
+        Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnCenterModalTapped"
         AutomationId="send_iam_center_modal_button"
       />
       <Button
-        Text="HTML"
-        Style="{StaticResource IamTypeButtonStyle}"
-        Clicked="OnHtmlTapped"
-        AutomationId="send_iam_html_button"
+        Text="Bottom"
+        Style="{StaticResource PrimaryButtonStyle}"
+        Clicked="OnBottomBannerTapped"
+        AutomationId="send_iam_bottom_banner_button"
       />
       <Button
-        Text="FULL"
-        Style="{StaticResource IamTypeButtonStyle}"
+        Text="Full"
+        Style="{StaticResource PrimaryButtonStyle}"
         Clicked="OnFullScreenTapped"
         AutomationId="send_iam_full_screen_button"
       />
       <Button
-        Text="FULL BLEED"
-        Style="{StaticResource IamTypeButtonStyle}"
-        Clicked="OnFullBleedTapped"
-        AutomationId="send_iam_full_bleed_button"
-      />
-      <Button
-        Text="CAROUSEL"
-        Style="{StaticResource IamTypeButtonStyle}"
+        Text="Carousel"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnCarouselTapped"
         AutomationId="send_iam_carousel_button"
       />
       <Button
-        Text="CAROUSEL BLEED"
-        Style="{StaticResource IamTypeButtonStyle}"
+        Text="HTML"
+        Style="{StaticResource SecondaryButtonStyle}"
+        Clicked="OnHtmlTapped"
+        AutomationId="send_iam_html_button"
+      />
+      <Button
+        Text="Full Bleed"
+        Style="{StaticResource SecondaryButtonStyle}"
+        Clicked="OnFullBleedTapped"
+        AutomationId="send_iam_full_bleed_button"
+      />
+      <Button
+        Text="Carousel Bleed"
+        Style="{StaticResource SecondaryButtonStyle}"
         Clicked="OnCarouselBleedTapped"
         AutomationId="send_iam_carousel_bleed_button"
       />
