@@ -15,16 +15,42 @@ public class AndroidInAppMessagesManager
     public event EventHandler<InAppMessageDidDismissEventArgs>? DidDismiss;
     public event EventHandler<InAppMessageClickedEventArgs>? Clicked;
 
+    // Without the module, native falls back to a stub that throws on every call.
+    // Core keeps this class through R8, and the SDK loads it to detect the module.
+    private static readonly Lazy<bool> ModuleIncluded = new(() =>
+    {
+        try
+        {
+            Java.Lang.Class.ForName(
+                "com.onesignal.inAppMessages.InAppMessagesModule",
+                false,
+                global::Android.App.Application.Context.ClassLoader
+            );
+            return true;
+        }
+        catch (Java.Lang.ClassNotFoundException)
+        {
+            return false;
+        }
+    });
+
     public bool Paused
     {
-        get => OneSignalNative.InAppMessages.Paused;
-        set => OneSignalNative.InAppMessages.Paused = value;
+        // No in-app messages can show without the module, matching the native iOS stub.
+        get => !IsModuleIncluded("getPaused") || OneSignalNative.InAppMessages.Paused;
+        set
+        {
+            if (IsModuleIncluded("setPaused"))
+                OneSignalNative.InAppMessages.Paused = value;
+        }
     }
 
     private InternalInAppMessageEventsHandler? _inAppMessageEventsHandler;
 
     public void Initialize()
     {
+        if (!ModuleIncluded.Value)
+            return;
         _inAppMessageEventsHandler = new InternalInAppMessageEventsHandler(this);
         OneSignalNative.InAppMessages.AddClickListener(_inAppMessageEventsHandler);
         OneSignalNative.InAppMessages.AddLifecycleListener(_inAppMessageEventsHandler);
@@ -32,6 +58,8 @@ public class AndroidInAppMessagesManager
 
     public void AddTrigger(string key, string value)
     {
+        if (!IsModuleIncluded("addTrigger"))
+            return;
         if (InputGuard.IsMissing(key, "addTrigger: key"))
             return;
         if (value == null)
@@ -44,6 +72,8 @@ public class AndroidInAppMessagesManager
 
     public void AddTriggers(IDictionary<string, string> triggers)
     {
+        if (!IsModuleIncluded("addTriggers"))
+            return;
         if (InputGuard.HasMissingEntries(triggers, "addTriggers", true))
             return;
         IDictionary<string, string> jTriggers = new Dictionary<string, string>();
@@ -57,11 +87,15 @@ public class AndroidInAppMessagesManager
 
     public void ClearTriggers()
     {
+        if (!IsModuleIncluded("clearTriggers"))
+            return;
         OneSignalNative.InAppMessages.ClearTriggers();
     }
 
     public void RemoveTrigger(string key)
     {
+        if (!IsModuleIncluded("removeTrigger"))
+            return;
         if (InputGuard.IsMissing(key, "removeTrigger: key"))
             return;
         OneSignalNative.InAppMessages.RemoveTrigger(key);
@@ -69,9 +103,22 @@ public class AndroidInAppMessagesManager
 
     public void RemoveTriggers(params string[] keys)
     {
+        if (!IsModuleIncluded("removeTriggers"))
+            return;
         if (InputGuard.IsMissingAny(keys, "removeTriggers: key"))
             return;
         OneSignalNative.InAppMessages.RemoveTriggers(keys);
+    }
+
+    private static bool IsModuleIncluded(string method)
+    {
+        if (ModuleIncluded.Value)
+            return true;
+        global::Android.Util.Log.Warn(
+            "OneSignal",
+            $"OneSignal.InAppMessages.{method} was ignored because the in-app messages module is not included in this build."
+        );
+        return false;
     }
 
     private class InternalInAppMessageEventsHandler

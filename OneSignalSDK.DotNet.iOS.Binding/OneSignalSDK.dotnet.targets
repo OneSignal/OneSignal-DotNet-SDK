@@ -1,4 +1,5 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildThisFileDirectory)OneSignalSDK.DotNet.iOS.InAppMessages.targets" />
   <Target Name="OneSignalAddOneSignalXCFramework" BeforeTargets="BeforeCompile">
     <ItemGroup>
       <NativeReference Include="$(MSBuildThisFileDirectory)../../res/ios/OneSignalFramework.xcframework">
@@ -58,7 +59,10 @@
         <ForceLoad>True</ForceLoad>
         <Frameworks>OneSignalCore OneSignalOSCore OneSignalUser</Frameworks>
       </NativeReference>
-      <NativeReference Include="$(MSBuildThisFileDirectory)../../res/ios/OneSignalInAppMessages.xcframework">
+      <NativeReference
+        Include="$(MSBuildThisFileDirectory)../../res/ios/OneSignalInAppMessages.xcframework"
+        Condition="'$(OneSignalDisableInAppMessages)' != 'true'"
+      >
         <Kind>Framework</Kind>
         <SmartLink>False</SmartLink>
         <ForceLoad>True</ForceLoad>
