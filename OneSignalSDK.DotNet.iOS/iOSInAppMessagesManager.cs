@@ -15,10 +15,20 @@ public class iOSInAppMessagesManager : Core.InAppMessages.IInAppMessagesManager
     public event EventHandler<InAppMessageDidDismissEventArgs>? DidDismiss;
     public event EventHandler<InAppMessageClickedEventArgs>? Clicked;
 
+    // Without the module, native falls back to a stub that logs a warning on every call.
+    private static readonly Lazy<bool> ModuleIncluded = new(() =>
+        ObjCRuntime.Class.GetHandle("OneSignalInAppMessages") != ObjCRuntime.NativeHandle.Zero
+    );
+
     public bool Paused
     {
-        get => OneSignalNative.InAppMessages.Paused;
-        set => OneSignalNative.InAppMessages.SetPaused(value);
+        // No in-app messages can show without the module, matching the native iOS stub.
+        get => !IsModuleIncluded("getPaused") || OneSignalNative.InAppMessages.Paused;
+        set
+        {
+            if (IsModuleIncluded("setPaused"))
+                OneSignalNative.InAppMessages.SetPaused(value);
+        }
     }
 
     private InternalInAppMessageLifeCycleListener? _lifecycleListener;
@@ -27,6 +37,8 @@ public class iOSInAppMessagesManager : Core.InAppMessages.IInAppMessagesManager
 
     public void Initialize()
     {
+        if (!ModuleIncluded.Value)
+            return;
         _lifecycleListener = new InternalInAppMessageLifeCycleListener(this);
         _clickListener = new InternalInAppMessageClickListener(this);
         OneSignalNative.InAppMessages.AddLifecycleListener(_lifecycleListener);
@@ -35,6 +47,8 @@ public class iOSInAppMessagesManager : Core.InAppMessages.IInAppMessagesManager
 
     public void AddTrigger(string key, string value)
     {
+        if (!IsModuleIncluded("addTrigger"))
+            return;
         if (InputGuard.IsMissing(key, "addTrigger: key"))
             return;
         if (value == null)
@@ -47,15 +61,23 @@ public class iOSInAppMessagesManager : Core.InAppMessages.IInAppMessagesManager
 
     public void AddTriggers(IDictionary<string, string> triggers)
     {
+        if (!IsModuleIncluded("addTriggers"))
+            return;
         if (InputGuard.HasMissingEntries(triggers, "addTriggers", true))
             return;
         OneSignalNative.InAppMessages.AddTriggers(NativeConversion.DictToNSDict(triggers)!);
     }
 
-    public void ClearTriggers() => OneSignalNative.InAppMessages.ClearTriggers();
+    public void ClearTriggers()
+    {
+        if (IsModuleIncluded("clearTriggers"))
+            OneSignalNative.InAppMessages.ClearTriggers();
+    }
 
     public void RemoveTrigger(string key)
     {
+        if (!IsModuleIncluded("removeTrigger"))
+            return;
         if (InputGuard.IsMissing(key, "removeTrigger: key"))
             return;
         OneSignalNative.InAppMessages.RemoveTrigger(key);
@@ -63,9 +85,21 @@ public class iOSInAppMessagesManager : Core.InAppMessages.IInAppMessagesManager
 
     public void RemoveTriggers(params string[] keys)
     {
+        if (!IsModuleIncluded("removeTriggers"))
+            return;
         if (InputGuard.IsMissingAny(keys, "removeTriggers: key"))
             return;
         OneSignalNative.InAppMessages.RemoveTriggers(keys);
+    }
+
+    private static bool IsModuleIncluded(string method)
+    {
+        if (ModuleIncluded.Value)
+            return true;
+        Console.Error.WriteLine(
+            $"OneSignal.InAppMessages.{method} was ignored because the in-app messages module is not included in this build."
+        );
+        return false;
     }
 
     private sealed class InternalInAppMessageClickListener
