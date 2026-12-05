@@ -121,6 +121,7 @@ The repo's CI pins `runs-on: macos-26` for the same reason: it's the GitHub-host
 ## Other demos
 
 - [`demo-no-location`](../demo-no-location): app without the native location module
+- [`demo-no-iam`](../demo-no-iam): app without the native in-app messages module
 - [`android-service-ext`](../android-service-ext): Android notification service extension
 - [`plugin-local-notif`](../plugin-local-notif): OneSignal alongside `Plugin.LocalNotification`
 
