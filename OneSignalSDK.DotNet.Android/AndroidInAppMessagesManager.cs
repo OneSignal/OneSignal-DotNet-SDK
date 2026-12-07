@@ -17,22 +17,26 @@ public class AndroidInAppMessagesManager
 
     // Without the module, native falls back to a stub that throws on every call.
     // Core keeps this class through R8, and the SDK loads it to detect the module.
-    private static readonly Lazy<bool> ModuleIncluded = new(() =>
-    {
-        try
+    // PublicationOnly retries instead of caching an exception, such as a read before the app context exists.
+    private static readonly Lazy<bool> ModuleIncluded = new(
+        () =>
         {
-            Java.Lang.Class.ForName(
-                "com.onesignal.inAppMessages.InAppMessagesModule",
-                false,
-                global::Android.App.Application.Context.ClassLoader
-            );
-            return true;
-        }
-        catch (Java.Lang.ClassNotFoundException)
-        {
-            return false;
-        }
-    });
+            try
+            {
+                Java.Lang.Class.ForName(
+                    "com.onesignal.inAppMessages.InAppMessagesModule",
+                    false,
+                    global::Android.App.Application.Context.ClassLoader
+                );
+                return true;
+            }
+            catch (Java.Lang.ClassNotFoundException)
+            {
+                return false;
+            }
+        },
+        LazyThreadSafetyMode.PublicationOnly
+    );
 
     public bool Paused
     {

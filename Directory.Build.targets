@@ -1,7 +1,0 @@
-<Project>
-  <!-- Source builds use project references, so the NuGet build/ targets are not imported. -->
-  <Import
-    Project="$(MSBuildThisFileDirectory)OneSignalSDK.DotNet.iOS.Binding/OneSignalSDK.DotNet.iOS.InAppMessages.targets"
-    Condition="$(TargetFramework.Contains('-ios'))"
-  />
-</Project>
