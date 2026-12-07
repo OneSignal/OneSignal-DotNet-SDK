@@ -101,11 +101,38 @@
       <ForceLoad>True</ForceLoad>
       <Frameworks>OneSignalCore OneSignalOSCore OneSignalUser</Frameworks>
     </NativeReference>
-    <NativeReference Include="OneSignalInAppMessages.xcframework">
+    <NativeReference
+      Include="OneSignalInAppMessages.xcframework"
+      Condition="'$(OneSignalDisableInAppMessages)' != 'true'"
+    >
       <Kind>Framework</Kind>
       <SmartLink>False</SmartLink>
       <ForceLoad>True</ForceLoad>
       <Frameworks>OneSignalCore OneSignalNotifications OneSignalOSCore OneSignalUser OneSignalOutcomes UIKit WebKit CoreGraphics</Frameworks>
     </NativeReference>
+    <NativeReference
+      Include="OneSignalInAppMessagesStubs.xcframework"
+      Condition="'$(OneSignalDisableInAppMessages)' == 'true'"
+    >
+      <Kind>Static</Kind>
+      <SmartLink>False</SmartLink>
+      <ForceLoad>True</ForceLoad>
+    </NativeReference>
   </ItemGroup>
+  <!--
+    The packaged native references depend on the module opt-out flags, but the binding
+    package is only rebuilt when its inputs change, so track the flags as an input.
+  -->
+  <PropertyGroup>
+    <_OneSignalModuleFlagsFile>$(BaseIntermediateOutputPath)$(Configuration)/onesignal-module-flags.txt</_OneSignalModuleFlagsFile>
+    <MSBuildAllProjects>$(MSBuildAllProjects);$(_OneSignalModuleFlagsFile)</MSBuildAllProjects>
+  </PropertyGroup>
+  <Target Name="OneSignalWriteModuleFlags" BeforeTargets="_CreateBindingResourcePackage">
+    <WriteLinesToFile
+      File="$(_OneSignalModuleFlagsFile)"
+      Lines="OneSignalDisableLocation=$(OneSignalDisableLocation);OneSignalDisableInAppMessages=$(OneSignalDisableInAppMessages)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true"
+    />
+  </Target>
 </Project>

@@ -58,6 +58,27 @@ In CI, include the `OneSignalDisableLocation` value in build cache keys, or clea
 
 This is an MSBuild-only setting; Gradle properties are not supported for disabling the .NET SDK location module.
 
+#### Disable In-App Messages Module
+
+By default, `OneSignalSDK.DotNet` includes OneSignal's native in-app messages module. If your app does not use in-app messages, you can exclude it from iOS and Android builds with an MSBuild property in your app project:
+
+```xml
+<PropertyGroup>
+  <OneSignalDisableInAppMessages>true</OneSignalDisableInAppMessages>
+</PropertyGroup>
+```
+
+This also removes the in-app message web view from your app binary, which some App Store reviewers flag.
+
+When disabled, `OneSignal.InAppMessages` methods log a warning and do nothing, in-app message events never fire, and `OneSignal.InAppMessages.Paused` returns `true`.
+
+As with the location module, pass the property to `dotnet build` when building from source, and include it in CI build cache keys or clean build outputs when toggling it:
+
+```sh
+dotnet build -f net10.0-ios -p:OneSignalDisableInAppMessages=true
+dotnet build -f net10.0-android -p:OneSignalDisableInAppMessages=true
+```
+
 #### Change Log
 
 See this repository's [release tags](https://github.com/OneSignal/OneSignal-DotNet-SDK/releases) for a complete change log of every released version.
