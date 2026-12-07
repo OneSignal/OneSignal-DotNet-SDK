@@ -23,7 +23,7 @@ public class iOSInAppMessagesManager : Core.InAppMessages.IInAppMessagesManager
     public bool Paused
     {
         // No in-app messages can show without the module, matching the native iOS stub.
-        get => !IsModuleIncluded("getPaused") || OneSignalNative.InAppMessages.Paused;
+        get => !ModuleIncluded.Value || OneSignalNative.InAppMessages.Paused;
         set
         {
             if (IsModuleIncluded("setPaused"))

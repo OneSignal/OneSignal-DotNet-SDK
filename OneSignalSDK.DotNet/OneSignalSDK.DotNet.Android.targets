@@ -1,32 +1,31 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <_OneSignalExcludedBindings Condition="'$(OneSignalDisableLocation)' == 'true'"
-      >$(_OneSignalExcludedBindings);OneSignalSDK.DotNet.Android.Location.Binding</_OneSignalExcludedBindings>
-    <_OneSignalExcludedAars Condition="'$(OneSignalDisableLocation)' == 'true'"
-      >$(_OneSignalExcludedAars);location-release.aar</_OneSignalExcludedAars>
-    <_OneSignalExcludedBindings Condition="'$(OneSignalDisableInAppMessages)' == 'true'"
-      >$(_OneSignalExcludedBindings);OneSignalSDK.DotNet.Android.InAppMessages.Binding</_OneSignalExcludedBindings>
-    <_OneSignalExcludedAars Condition="'$(OneSignalDisableInAppMessages)' == 'true'"
-      >$(_OneSignalExcludedAars);in-app-messages-release.aar</_OneSignalExcludedAars>
-  </PropertyGroup>
+  <Target Name="OneSignalComputeExcludedAndroidModules">
+    <PropertyGroup>
+      <_OneSignalExcludedBindings Condition="'$(OneSignalDisableLocation)' == 'true'"
+        >$(_OneSignalExcludedBindings);OneSignalSDK.DotNet.Android.Location.Binding</_OneSignalExcludedBindings>
+      <_OneSignalExcludedAars Condition="'$(OneSignalDisableLocation)' == 'true'"
+        >$(_OneSignalExcludedAars);location-release.aar</_OneSignalExcludedAars>
+      <_OneSignalExcludedBindings Condition="'$(OneSignalDisableInAppMessages)' == 'true'"
+        >$(_OneSignalExcludedBindings);OneSignalSDK.DotNet.Android.InAppMessages.Binding</_OneSignalExcludedBindings>
+      <_OneSignalExcludedAars Condition="'$(OneSignalDisableInAppMessages)' == 'true'"
+        >$(_OneSignalExcludedAars);in-app-messages-release.aar</_OneSignalExcludedAars>
+    </PropertyGroup>
+  </Target>
+  <!-- Filter the resolved package assets before they become Reference and ReferenceCopyLocalPaths items. -->
   <Target
     Name="OneSignalRemoveAndroidOptionalModuleAssets"
-    AfterTargets="ResolvePackageAssets"
-    BeforeTargets="ResolveReferences;_ResolveLibraryProjectImports"
-    Condition="'$(_OneSignalExcludedBindings)' != ''"
+    BeforeTargets="ResolveLockFileReferences;ResolveLockFileCopyLocalFiles;ResolveReferences;_ResolveLibraryProjectImports"
+    DependsOnTargets="ResolvePackageAssets;OneSignalComputeExcludedAndroidModules"
+    Condition="'$(OneSignalDisableLocation)' == 'true' or '$(OneSignalDisableInAppMessages)' == 'true'"
   >
     <ItemGroup>
-      <Reference
-        Remove="@(Reference)"
-        Condition="$([System.String]::Copy(';$(_OneSignalExcludedBindings);').Contains(';%(Reference.Filename);'))"
+      <ResolvedCompileFileDefinitions
+        Remove="@(ResolvedCompileFileDefinitions)"
+        Condition="$([System.String]::Copy(';$(_OneSignalExcludedBindings);').Contains(';%(ResolvedCompileFileDefinitions.Filename);'))"
       />
-      <ReferencePath
-        Remove="@(ReferencePath)"
-        Condition="$([System.String]::Copy(';$(_OneSignalExcludedBindings);').Contains(';%(ReferencePath.Filename);'))"
-      />
-      <ReferenceCopyLocalPaths
-        Remove="@(ReferenceCopyLocalPaths)"
-        Condition="$([System.String]::Copy(';$(_OneSignalExcludedBindings);').Contains(';%(ReferenceCopyLocalPaths.Filename);'))"
+      <RuntimeCopyLocalItems
+        Remove="@(RuntimeCopyLocalItems)"
+        Condition="$([System.String]::Copy(';$(_OneSignalExcludedBindings);').Contains(';%(RuntimeCopyLocalItems.Filename);'))"
       />
       <AndroidLibrary
         Remove="@(AndroidLibrary)"
@@ -39,7 +38,8 @@
     Name="OneSignalRemoveAndroidOptionalModuleAars"
     AfterTargets="_ResolveAars"
     BeforeTargets="_ResolveLibraryProjectImports"
-    Condition="'$(_OneSignalExcludedAars)' != ''"
+    DependsOnTargets="OneSignalComputeExcludedAndroidModules"
+    Condition="'$(OneSignalDisableLocation)' == 'true' or '$(OneSignalDisableInAppMessages)' == 'true'"
   >
     <ItemGroup>
       <AndroidAarLibrary
