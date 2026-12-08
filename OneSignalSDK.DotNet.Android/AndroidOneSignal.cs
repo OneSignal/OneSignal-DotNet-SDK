@@ -23,6 +23,8 @@ public class AndroidOneSignal : IOneSignal
         typeof(Com.OneSignal.Android.Location.ILocationManager),
     };
 
+    private bool _managersInitialized;
+
     public IUserManager User { get; } = new AndroidUserManager();
 
     public ISessionManager Session { get; } = new AndroidSessionManager();
@@ -47,10 +49,8 @@ public class AndroidOneSignal : IOneSignal
         set => OneSignalNative.ConsentGiven = value;
     }
 
-    public void Initialize(string appId)
+    public void Initialize(string? appId)
     {
-        if (InputGuard.IsMissing(appId, "initialize: appId"))
-            return;
         Context context = Application.Context;
 
         Com.OneSignal.Android.Common.OneSignalWrapper.SdkType = WrapperSDK.Type;
@@ -63,15 +63,18 @@ public class AndroidOneSignal : IOneSignal
 
         OneSignalNative.InitWithContext(context, appId);
 
+        // Native keeps every observer it is given, so repeat Initialize calls must skip this.
+        if (_managersInitialized)
+            return;
+        _managersInitialized = true;
+
         ((AndroidUserManager)User).Initialize();
         ((AndroidNotificationsManager)Notifications).Initialize();
         ((AndroidInAppMessagesManager)InAppMessages).Initialize();
     }
 
-    public void Login(string externalId, string? jwtBearerToken = null)
+    public void Login(string? externalId, string? jwtBearerToken = null)
     {
-        if (InputGuard.IsMissing(externalId, "login: externalId"))
-            return;
         OneSignalNative.Login(externalId, jwtBearerToken);
     }
 
