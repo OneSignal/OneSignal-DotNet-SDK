@@ -23,6 +23,8 @@ public class AndroidOneSignal : IOneSignal
         typeof(Com.OneSignal.Android.Location.ILocationManager),
     };
 
+    private bool _managersInitialized;
+
     public IUserManager User { get; } = new AndroidUserManager();
 
     public ISessionManager Session { get; } = new AndroidSessionManager();
@@ -60,6 +62,11 @@ public class AndroidOneSignal : IOneSignal
         }
 
         OneSignalNative.InitWithContext(context, appId);
+
+        // Native keeps every observer it is given, so repeat Initialize calls must skip this.
+        if (_managersInitialized)
+            return;
+        _managersInitialized = true;
 
         ((AndroidUserManager)User).Initialize();
         ((AndroidNotificationsManager)Notifications).Initialize();
