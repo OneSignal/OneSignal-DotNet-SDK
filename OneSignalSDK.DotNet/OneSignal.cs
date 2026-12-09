@@ -86,15 +86,15 @@ namespace OneSignalSDK.DotNet
         }
 
         /// <summary>
-        /// Initialze the OneSignal SDK.  This should be called during startup of the application.
+        /// Initialize the OneSignal SDK.  This should be called during startup of the application.
         /// </summary>
         /// <param name="appId">
-        /// Your OneSignal app ID. Always pass a real value. A null or empty one is accepted, but what
+        /// Your OneSignal app ID. Always pass a real value. A null or empty one is handled, but what
         /// happens next is platform-specific: Android may fall back to the app ID cached by an earlier
         /// launch, while iOS stops in the wrapper and never starts. On Android, null can still throw on
         /// the first launch after an install or update.
         /// </param>
-        public static void Initialize(String? appId)
+        public static void Initialize(String appId)
         {
             OneSignal.Default.Initialize(appId);
         }
@@ -131,7 +131,7 @@ namespace OneSignalSDK.DotNet
         /// login operation.Required when identity verification has been enabled.  See
         /// <a href="https://documentation.onesignal.com/docs/identity-verification">Identity Verification | OneSignal</a>
         /// </param>
-        public static void Login(String? externalId, String? jwtBearerToken = null)
+        public static void Login(String externalId, String? jwtBearerToken = null)
         {
             OneSignal.Default.Login(externalId, jwtBearerToken);
         }

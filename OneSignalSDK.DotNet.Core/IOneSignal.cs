@@ -68,15 +68,15 @@ namespace OneSignalSDK.DotNet.Core
         bool ConsentGiven { set; }
 
         /// <summary>
-        /// Initialze the OneSignal SDK.  This should be called during startup of the application.
+        /// Initialize the OneSignal SDK.  This should be called during startup of the application.
         /// </summary>
         /// <param name="appId">
-        /// Your OneSignal app ID. Always pass a real value. A null or empty one is accepted, but what
+        /// Your OneSignal app ID. Always pass a real value. A null or empty one is handled, but what
         /// happens next is platform-specific: Android may fall back to the app ID cached by an earlier
         /// launch, while iOS stops in the wrapper and never starts. On Android, null can still throw on
         /// the first launch after an install or update.
         /// </param>
-        void Initialize(String? appId);
+        void Initialize(String appId);
 
         /// <summary>
         /// Login to OneSignal under the user identified by the[externalId] provided.The act of
@@ -110,7 +110,7 @@ namespace OneSignalSDK.DotNet.Core
         /// login operation.Required when identity verification has been enabled.  See
         /// <a href="https://documentation.onesignal.com/docs/identity-verification">Identity Verification | OneSignal</a>
         /// </param>
-        void Login(String? externalId, String? jwtBearerToken = null);
+        void Login(String externalId, String? jwtBearerToken = null);
 
         /// <summary>
         /// Logout the user previously logged in via <see cref="Login(string, string?)"/>. The

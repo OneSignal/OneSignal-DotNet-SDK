@@ -49,7 +49,7 @@ public class AndroidOneSignal : IOneSignal
         set => OneSignalNative.ConsentGiven = value;
     }
 
-    public void Initialize(string? appId)
+    public void Initialize(string appId)
     {
         Context context = Application.Context;
 
@@ -73,7 +73,7 @@ public class AndroidOneSignal : IOneSignal
         ((AndroidInAppMessagesManager)InAppMessages).Initialize();
     }
 
-    public void Login(string? externalId, string? jwtBearerToken = null)
+    public void Login(string externalId, string? jwtBearerToken = null)
     {
         OneSignalNative.Login(externalId, jwtBearerToken);
     }
