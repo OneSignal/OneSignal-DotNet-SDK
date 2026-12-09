@@ -10,34 +10,23 @@ namespace OneSignalSDK.DotNet.iOS
 {
     public class iOSLiveActivitiesManager : ILiveActivitiesManager
     {
-        public async Task<bool> Enter(string activityId, string token)
+        public Task<bool> Enter(string activityId, string token)
         {
             if (
                 InputGuard.IsMissing(activityId, "enter: activityId")
                 || InputGuard.IsMissing(token, "enter: token")
             )
-                return false;
-            BooleanCallbackProxy proxy = new BooleanCallbackProxy();
-            OneSignalNative.LiveActivities.Enter(
-                activityId,
-                token,
-                response => proxy.OnResponse(true),
-                response => proxy.OnResponse(false)
-            );
-            return await proxy;
+                return Task.FromResult(false);
+            OneSignalNative.LiveActivities.Enter(activityId, token);
+            return Task.FromResult(true);
         }
 
-        public async Task<bool> Exit(string activityId)
+        public Task<bool> Exit(string activityId)
         {
             if (InputGuard.IsMissing(activityId, "exit: activityId"))
-                return false;
-            BooleanCallbackProxy proxy = new BooleanCallbackProxy();
-            OneSignalNative.LiveActivities.Exit(
-                activityId,
-                response => proxy.OnResponse(true),
-                response => proxy.OnResponse(false)
-            );
-            return await proxy;
+                return Task.FromResult(false);
+            OneSignalNative.LiveActivities.Exit(activityId);
+            return Task.FromResult(true);
         }
 
         public void RemovePushToStartToken(string activityType)
