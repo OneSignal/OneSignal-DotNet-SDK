@@ -16,10 +16,10 @@ namespace OneSignalSDK.DotNet.Core.LiveActivities
 
         /// <summary>
         /// Unregister this device with OneSignal indicating that the device has exited a live activity.
+        /// Stops updates for the activity on this device. Does not end or dismiss the activity.
         /// </summary>
         /// <param name="activityId">The (app-provided) ID of the activity that is being exited.</param>
         /// <returns>Awaitable boolean of whether the operation succeeded or failed</returns>
-        [Obsolete("Currently unsupported, avoid using this method.")]
         Task<bool> Exit(string activityId);
 
         /// <summary>
