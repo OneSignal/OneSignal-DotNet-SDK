@@ -31,11 +31,63 @@ namespace OneSignalSDK.DotNet.iOS
 
         private InternalUserChangedHandler? _userChangedHandler;
 
+        private readonly object _jwtLock = new();
+        private EventHandler<UserJwtInvalidatedEventArgs>? _jwtInvalidated;
+        private InternalJwtListener? _jwtListener;
+        private bool _nativeReady;
+
         public void Initialize()
         {
             _userChangedHandler = new InternalUserChangedHandler(this);
             OneSignalNative.User.AddObserver(_userChangedHandler);
             ((iOSPushSubscription)PushSubscription).Initialize();
+
+            lock (_jwtLock)
+            {
+                _nativeReady = true;
+                RegisterJwtListener();
+            }
+        }
+
+        // Registered on the first handler: native iOS replays a pending token request to a newly
+        // added listener, so nothing is buffered here.
+        public event EventHandler<UserJwtInvalidatedEventArgs>? UserJwtInvalidated
+        {
+            add
+            {
+                if (value == null)
+                    return;
+                lock (_jwtLock)
+                {
+                    _jwtInvalidated += value;
+                    RegisterJwtListener();
+                }
+            }
+            remove
+            {
+                lock (_jwtLock)
+                {
+                    _jwtInvalidated -= value;
+                }
+            }
+        }
+
+        private void RegisterJwtListener()
+        {
+            if (!_nativeReady || _jwtInvalidated == null || _jwtListener != null)
+                return;
+            _jwtListener = new InternalJwtListener(this);
+            OneSignalNative.AddUserJwtInvalidatedListener(_jwtListener);
+        }
+
+        private void OnJwtInvalidated(string externalId)
+        {
+            EventHandler<UserJwtInvalidatedEventArgs>? handlers;
+            lock (_jwtLock)
+            {
+                handlers = _jwtInvalidated;
+            }
+            handlers?.Invoke(this, new UserJwtInvalidatedEventArgs(externalId));
         }
 
         public string? OneSignalId => OneSignalNative.User.OnesignalId;
@@ -160,6 +212,23 @@ namespace OneSignalSDK.DotNet.iOS
             {
                 OneSignalId = onesignalId;
                 ExternalId = externalId;
+            }
+        }
+
+        private sealed class InternalJwtListener : Com.OneSignal.iOS.OSUserJwtInvalidatedListener
+        {
+            private readonly iOSUserManager _manager;
+
+            public InternalJwtListener(iOSUserManager manager)
+            {
+                _manager = manager;
+            }
+
+            public override void OnUserJwtInvalidatedWithEvent(
+                Com.OneSignal.iOS.OSUserJwtInvalidatedEvent @event
+            )
+            {
+                _manager.OnJwtInvalidated(@event.ExternalId);
             }
         }
 

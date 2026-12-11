@@ -66,6 +66,14 @@
         Clicked="OnLogoutClicked"
         AutomationId="logout_user_button"
       />
+      <Button
+        x:Name="UpdateUserJwtButton"
+        Text="Update User JWT"
+        Style="{StaticResource SecondaryButtonStyle}"
+        IsVisible="False"
+        Clicked="OnUpdateUserJwtClicked"
+        AutomationId="update_user_jwt_button"
+      />
     </controls:ButtonGrid>
   </VerticalStackLayout>
 </ContentView>

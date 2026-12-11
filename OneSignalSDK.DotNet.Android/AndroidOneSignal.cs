@@ -78,6 +78,17 @@ public class AndroidOneSignal : IOneSignal
         OneSignalNative.Login(externalId, jwtBearerToken);
     }
 
+    public void UpdateUserJwt(string externalId, string token)
+    {
+        if (
+            InputGuard.IsMissing(externalId, "updateUserJwt: externalId")
+            || InputGuard.IsMissing(token, "updateUserJwt: token")
+        )
+            return;
+        ((AndroidUserManager)User).ClearPendingJwtInvalidation(externalId);
+        OneSignalNative.UpdateUserJwt(externalId, token);
+    }
+
     public void Logout()
     {
         OneSignalNative.Logout();

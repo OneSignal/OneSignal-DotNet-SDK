@@ -113,6 +113,7 @@ public partial class AppViewModel : ObservableObject
         OneSignal.User.PushSubscription.Changed += OnPushSubscriptionChanged;
         OneSignal.Notifications.PermissionChanged += OnPermissionChanged;
         OneSignal.User.Changed += OnUserChanged;
+        OneSignal.User.UserJwtInvalidated += OnUserJwtInvalidated;
     }
 
     private static string FormatPushId(string? value, bool hasNotificationPermission) =>
@@ -188,6 +189,16 @@ public partial class AppViewModel : ObservableObject
         UpdateUserStatus(externalUserId);
         IsLoading = false;
         LogService.Info($"Login: {externalUserId}");
+    }
+
+    public async Task UpdateUserJwtAsync(string externalId, string token)
+    {
+        if (string.IsNullOrWhiteSpace(externalId) || string.IsNullOrWhiteSpace(token))
+            return;
+        _prefs.JwtToken = token;
+        OneSignal.UpdateUserJwt(externalId, token);
+        LogService.Info($"User JWT updated: {externalId}");
+        await FetchUserDataFromApiAsync();
     }
 
     [RelayCommand]
@@ -671,6 +682,12 @@ public partial class AppViewModel : ObservableObject
             );
             LogService.Show($"Permission changed: {FormatBool(args.Permission)}");
         });
+    }
+
+    // Log only: the tester recovers with Update User JWT.
+    private void OnUserJwtInvalidated(object? sender, UserJwtInvalidatedEventArgs args)
+    {
+        LogService.Show($"JWT invalidated: {args.ExternalId}");
     }
 
     private void OnUserChanged(

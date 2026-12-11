@@ -15,6 +15,8 @@ public sealed class DialogInputField
     /// <summary>The confirm action stays disabled until this field is filled.</summary>
     public bool Required { get; init; }
 
+    public string? InitialText { get; init; }
+
     /// <summary>3 lines tall, growing to 5 before it scrolls (JWT fields).</summary>
     public bool Multiline { get; init; }
 }
@@ -246,6 +248,7 @@ public static class DialogInputHelper
             }
             : new Entry();
         input.Placeholder = field.Placeholder;
+        input.Text = field.InitialText;
         input.AutomationId = field.AutomationId ?? string.Empty;
         input.Keyboard = field.Keyboard;
         input.IsTextPredictionEnabled = false;

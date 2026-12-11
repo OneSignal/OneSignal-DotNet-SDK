@@ -54,6 +54,14 @@ namespace OneSignalSDK.DotNet.Core.User
         event EventHandler<UserStateChangedEventArgs> Changed;
 
         /// <summary>
+        /// Raised when the JWT for a user is no longer accepted. Call
+        /// <see cref="IOneSignal.UpdateUserJwt(string, string)"/> with a fresh token. An
+        /// invalidation that lands before the first handler is added is delivered to it. It can be
+        /// raised on any thread.
+        /// </summary>
+        event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated;
+
+        /// <summary>
         /// Set an alias for the current user.  If this alias already exists it will be overwritten.
         /// </summary>
         /// <param name="label">The alias label that you want to set against the current user.</param>

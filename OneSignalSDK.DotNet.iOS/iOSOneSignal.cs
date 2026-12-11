@@ -75,6 +75,16 @@ public class iOSOneSignal : IOneSignal
         }
     }
 
+    public void UpdateUserJwt(string externalId, string token)
+    {
+        if (
+            InputGuard.IsMissing(externalId, "updateUserJwt: externalId")
+            || InputGuard.IsMissing(token, "updateUserJwt: token")
+        )
+            return;
+        OneSignalNative.UpdateUserJwt(externalId, token);
+    }
+
     public void Logout()
     {
         OneSignalNative.Logout();

@@ -29,11 +29,72 @@ namespace OneSignalSDK.DotNet.Android
 
         private InternalUserChangedHandler? _userChangedHandler;
 
+        private readonly object _jwtLock = new();
+        private readonly Dictionary<string, UserJwtInvalidatedEventArgs> _pendingJwtInvalidations =
+            new();
+        private EventHandler<UserJwtInvalidatedEventArgs>? _jwtInvalidated;
+        private InternalJwtListener? _jwtListener;
+
         public void Initialize()
         {
             _userChangedHandler = new InternalUserChangedHandler(this);
             OneSignalNative.User.AddObserver(_userChangedHandler);
             ((AndroidPushSubscription)PushSubscription).Initialize();
+
+            // Native Android keeps no replay, so events that land before the first handler
+            // subscribes are held here.
+            _jwtListener = new InternalJwtListener(this);
+            OneSignalNative.AddUserJwtInvalidatedListener(_jwtListener);
+        }
+
+        public event EventHandler<UserJwtInvalidatedEventArgs>? UserJwtInvalidated
+        {
+            add
+            {
+                if (value == null)
+                    return;
+                UserJwtInvalidatedEventArgs[] pending;
+                lock (_jwtLock)
+                {
+                    _jwtInvalidated += value;
+                    pending = _pendingJwtInvalidations.Values.ToArray();
+                    _pendingJwtInvalidations.Clear();
+                }
+                foreach (var args in pending)
+                    value(this, args);
+            }
+            remove
+            {
+                lock (_jwtLock)
+                {
+                    _jwtInvalidated -= value;
+                }
+            }
+        }
+
+        // A replaced token no longer has a pending invalidation to replay.
+        internal void ClearPendingJwtInvalidation(string externalId)
+        {
+            lock (_jwtLock)
+            {
+                _pendingJwtInvalidations.Remove(externalId);
+            }
+        }
+
+        private void OnJwtInvalidated(string externalId)
+        {
+            var args = new UserJwtInvalidatedEventArgs(externalId);
+            EventHandler<UserJwtInvalidatedEventArgs>? handlers;
+            lock (_jwtLock)
+            {
+                handlers = _jwtInvalidated;
+                if (handlers == null)
+                {
+                    _pendingJwtInvalidations[externalId] = args;
+                    return;
+                }
+            }
+            handlers(this, args);
         }
 
         public string? OneSignalId
@@ -170,6 +231,23 @@ namespace OneSignalSDK.DotNet.Android
             {
                 OneSignalId = onesignalId;
                 ExternalId = externalId;
+            }
+        }
+
+        private sealed class InternalJwtListener
+            : Java.Lang.Object,
+                Com.OneSignal.Android.IUserJwtInvalidatedListener
+        {
+            private readonly AndroidUserManager _manager;
+
+            public InternalJwtListener(AndroidUserManager manager)
+            {
+                _manager = manager;
+            }
+
+            public void OnUserJwtInvalidated(Com.OneSignal.Android.UserJwtInvalidatedEvent @event)
+            {
+                _manager.OnJwtInvalidated(@event.ExternalId);
             }
         }
 
