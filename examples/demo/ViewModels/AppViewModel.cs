@@ -113,6 +113,7 @@ public partial class AppViewModel : ObservableObject
         OneSignal.User.PushSubscription.Changed += OnPushSubscriptionChanged;
         OneSignal.Notifications.PermissionChanged += OnPermissionChanged;
         OneSignal.User.Changed += OnUserChanged;
+        OneSignal.User.UserJwtInvalidated += OnUserJwtInvalidated;
     }
 
     private static string FormatPushId(string? value, bool hasNotificationPermission) =>
@@ -179,6 +180,8 @@ public partial class AppViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(externalUserId))
             return;
         IsLoading = true;
+        // Drops any fetch still in flight for the previous user.
+        _requestSequence++;
         ClearUserData();
         // Cached before Login so the fetch its user-state change triggers finds the token.
         _prefs.JwtToken = jwt;
@@ -194,6 +197,7 @@ public partial class AppViewModel : ObservableObject
     public async Task LogoutUserAsync()
     {
         IsLoading = true;
+        _requestSequence++;
         OneSignal.Logout();
         _prefs.ExternalUserId = null;
         _prefs.JwtToken = null;
@@ -202,6 +206,18 @@ public partial class AppViewModel : ObservableObject
         ResetLanguagePicker();
         IsLoading = false;
         LogService.Info("Logged out");
+    }
+
+    public async Task UpdateUserJwtAsync(string externalUserId, string token)
+    {
+        if (string.IsNullOrWhiteSpace(externalUserId) || string.IsNullOrWhiteSpace(token))
+            return;
+        OneSignal.UpdateUserJwt(externalUserId, token);
+        LogService.Info($"Update User JWT: {externalUserId}");
+        if (externalUserId != (OneSignal.User.ExternalId ?? _prefs.ExternalUserId))
+            return;
+        _prefs.JwtToken = token;
+        await FetchUserDataFromApiAsync();
     }
 
     // Clears only the cached choice. SetLanguage("") would send the device
@@ -670,6 +686,17 @@ public partial class AppViewModel : ObservableObject
                 HasNotificationPermission
             );
             LogService.Show($"Permission changed: {FormatBool(args.Permission)}");
+        });
+    }
+
+    // Only logs: the tester recovers with Update User JWT.
+    private void OnUserJwtInvalidated(object? sender, UserJwtInvalidatedEventArgs args)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            LogService.Show($"JWT invalidated: {args.ExternalId}");
+            if (args.ExternalId == _prefs.ExternalUserId)
+                _prefs.JwtToken = null;
         });
     }
 

@@ -62,6 +62,7 @@ public class AndroidOneSignal : IOneSignal
         }
 
         OneSignalNative.InitWithContext(context, appId);
+        ((AndroidUserManager)User).RegisterJwtInvalidatedListener();
 
         // Native keeps every observer it is given, so repeat Initialize calls must skip this.
         if (_managersInitialized)
@@ -75,7 +76,42 @@ public class AndroidOneSignal : IOneSignal
 
     public void Login(string externalId, string? jwtBearerToken = null)
     {
-        OneSignalNative.Login(externalId, jwtBearerToken);
+        var hasToken = !InputGuard.IsUnusableJwtArgument(jwtBearerToken);
+        try
+        {
+            if (hasToken)
+                OneSignalNative.Login(externalId, jwtBearerToken);
+            else
+                OneSignalNative.Login(externalId);
+        }
+        catch (Java.Lang.IllegalStateException e)
+        {
+            // Native throws before init has started or after it failed.
+            System.Diagnostics.Debug.WriteLine("OneSignal: login failed: " + e.Message);
+            return;
+        }
+        if (hasToken && !string.IsNullOrEmpty(externalId))
+            ((AndroidUserManager)User).JwtAnswered(externalId);
+    }
+
+    public void UpdateUserJwt(string externalId, string token)
+    {
+        if (
+            InputGuard.IsInvalidJwtArgument(externalId, "updateUserJwt: externalId")
+            || InputGuard.IsInvalidJwtArgument(token, "updateUserJwt: token")
+        )
+            return;
+        try
+        {
+            OneSignalNative.UpdateUserJwt(externalId, token);
+        }
+        catch (Java.Lang.IllegalStateException e)
+        {
+            // Same pre-init throw as Login. The held invalidation stays so it is asked again.
+            System.Diagnostics.Debug.WriteLine("OneSignal: updateUserJwt failed: " + e.Message);
+            return;
+        }
+        ((AndroidUserManager)User).JwtAnswered(externalId);
     }
 
     public void Logout()

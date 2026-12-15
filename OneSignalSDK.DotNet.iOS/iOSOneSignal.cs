@@ -55,6 +55,7 @@ public class iOSOneSignal : IOneSignal
 
         OneSignalNative.Initialize(appId, new NSDictionary());
 
+        ((iOSUserManager)User).RegisterJwtInvalidatedListener();
         ((iOSUserManager)User).Initialize();
         ((iOSNotificationsManager)Notifications).Initialize();
         ((iOSInAppMessagesManager)InAppMessages).Initialize();
@@ -65,14 +66,25 @@ public class iOSOneSignal : IOneSignal
         // Same as Initialize: native iOS externalId is non-optional, so null must stop here.
         if (InputGuard.IsMissing(externalId, "login: externalId"))
             return;
-        if (String.IsNullOrWhiteSpace(jwtBearerToken))
+        if (InputGuard.IsUnusableJwtArgument(jwtBearerToken))
         {
             OneSignalNative.Login(externalId);
+            return;
         }
-        else
-        {
-            OneSignalNative.Login(externalId, jwtBearerToken);
-        }
+        OneSignalNative.Login(externalId, jwtBearerToken!);
+        ((iOSUserManager)User).JwtAnswered(externalId);
+    }
+
+    public void UpdateUserJwt(string externalId, string token)
+    {
+        // Native declares both non-optional, so the binding would throw on null.
+        if (
+            InputGuard.IsInvalidJwtArgument(externalId, "updateUserJwt: externalId")
+            || InputGuard.IsInvalidJwtArgument(token, "updateUserJwt: token")
+        )
+            return;
+        OneSignalNative.UpdateUserJwt(externalId, token);
+        ((iOSUserManager)User).JwtAnswered(externalId);
     }
 
     public void Logout()

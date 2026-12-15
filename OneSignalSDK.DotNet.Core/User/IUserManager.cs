@@ -54,6 +54,18 @@ namespace OneSignalSDK.DotNet.Core.User
         event EventHandler<UserStateChangedEventArgs> Changed;
 
         /// <summary>
+        /// Fires when the SDK needs a JWT for <see cref="UserJwtInvalidatedEventArgs.ExternalId"/>,
+        /// because the current one was rejected or expired, or on iOS because a login gave none.
+        /// Fetch a fresh JWT from your backend and pass it to
+        /// <see cref="IOneSignal.UpdateUserJwt(string, string)"/>.
+        ///
+        /// An invalidation that has not been answered yet is replayed to each handler when it is
+        /// added. See
+        /// <a href="https://documentation.onesignal.com/docs/identity-verification">Identity Verification | OneSignal</a>
+        /// </summary>
+        event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated;
+
+        /// <summary>
         /// Set an alias for the current user.  If this alias already exists it will be overwritten.
         /// </summary>
         /// <param name="label">The alias label that you want to set against the current user.</param>

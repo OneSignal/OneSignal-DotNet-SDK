@@ -43,6 +43,32 @@ namespace OneSignalSDK.DotNet.iOS
         public string? ExternalId => OneSignalNative.User.ExternalId;
         public event EventHandler<UserStateChangedEventArgs>? Changed;
 
+        private readonly UserJwtInvalidatedRelay _jwtInvalidatedRelay;
+
+        // Native holds listeners weakly, so this field keeps it alive.
+        private InternalUserJwtInvalidatedListener? _jwtInvalidatedListener;
+
+        public iOSUserManager()
+        {
+            _jwtInvalidatedRelay = new UserJwtInvalidatedRelay(this);
+        }
+
+        public event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated
+        {
+            add => _jwtInvalidatedRelay.Add(value);
+            remove => _jwtInvalidatedRelay.Remove(value);
+        }
+
+        internal void RegisterJwtInvalidatedListener()
+        {
+            if (_jwtInvalidatedListener != null)
+                return;
+            _jwtInvalidatedListener = new InternalUserJwtInvalidatedListener(_jwtInvalidatedRelay);
+            OneSignalNative.AddUserJwtInvalidatedListener(_jwtInvalidatedListener);
+        }
+
+        internal void JwtAnswered(string externalId) => _jwtInvalidatedRelay.Answered(externalId);
+
         public void AddAlias(string label, string id)
         {
             if (
@@ -160,6 +186,22 @@ namespace OneSignalSDK.DotNet.iOS
             {
                 OneSignalId = onesignalId;
                 ExternalId = externalId;
+            }
+        }
+
+        private sealed class InternalUserJwtInvalidatedListener
+            : Com.OneSignal.iOS.OSUserJwtInvalidatedListener
+        {
+            private readonly UserJwtInvalidatedRelay _relay;
+
+            public InternalUserJwtInvalidatedListener(UserJwtInvalidatedRelay relay)
+            {
+                _relay = relay;
+            }
+
+            public override void OnUserJwtInvalidatedWithEvent(OSUserJwtInvalidatedEvent e)
+            {
+                _relay.Invalidated(e.ExternalId);
             }
         }
 
