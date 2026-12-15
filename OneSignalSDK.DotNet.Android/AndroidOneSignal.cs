@@ -76,13 +76,9 @@ public class AndroidOneSignal : IOneSignal
 
     public void Login(string externalId, string? jwtBearerToken = null)
     {
-        var hasToken = !InputGuard.IsUnusableJwtArgument(jwtBearerToken);
         try
         {
-            if (hasToken)
-                OneSignalNative.Login(externalId, jwtBearerToken);
-            else
-                OneSignalNative.Login(externalId);
+            OneSignalNative.Login(externalId, jwtBearerToken);
         }
         catch (Java.Lang.IllegalStateException e)
         {
@@ -90,7 +86,8 @@ public class AndroidOneSignal : IOneSignal
             System.Diagnostics.Debug.WriteLine("OneSignal: login failed: " + e.Message);
             return;
         }
-        if (hasToken && !string.IsNullOrEmpty(externalId))
+        // Native stores an unusable JWT and asks again after its 401, so the held ID stays.
+        if (!InputGuard.IsUnusableJwtArgument(jwtBearerToken) && !string.IsNullOrEmpty(externalId))
             ((AndroidUserManager)User).JwtAnswered(externalId);
     }
 
@@ -117,6 +114,5 @@ public class AndroidOneSignal : IOneSignal
     public void Logout()
     {
         OneSignalNative.Logout();
-        ((AndroidUserManager)User).ClearHeldJwtInvalidations();
     }
 }

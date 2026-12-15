@@ -99,8 +99,6 @@ namespace OneSignalSDK.DotNet.Android
 
         internal void JwtAnswered(string externalId) => _jwtInvalidatedRelay.Answered(externalId);
 
-        internal void ClearHeldJwtInvalidations() => _jwtInvalidatedRelay.Clear();
-
         public void AddAlias(string label, string id)
         {
             if (

@@ -179,18 +179,31 @@ public partial class AppViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(externalUserId))
             return;
+        if (externalUserId == _prefs.ExternalUserId)
+        {
+            // Same user: native emits no user change and keeps its token when none is passed.
+            if (jwt != null)
+                _prefs.JwtToken = jwt;
+            OneSignal.Login(externalUserId, jwt);
+            ResetLanguagePicker();
+            LogService.Info($"Login: {externalUserId}");
+            await FetchUserDataFromApiAsync(replace: true);
+            return;
+        }
+
         IsLoading = true;
         // Drops any fetch still in flight for the previous user.
         _requestSequence++;
         ClearUserData();
-        // Cached before Login so the fetch its user-state change triggers finds the token.
+        // The user-state change can arrive right after Login, and its fetch reads these back.
+        _prefs.ExternalUserId = externalUserId;
         _prefs.JwtToken = jwt;
         OneSignal.Login(externalUserId, jwt);
-        _prefs.ExternalUserId = externalUserId;
         ResetLanguagePicker();
         UpdateUserStatus(externalUserId);
-        IsLoading = false;
         LogService.Info($"Login: {externalUserId}");
+        // The user-state change runs FetchUserDataFromApiAsync once the new OneSignal ID is
+        // assigned, and that fetch clears IsLoading.
     }
 
     [RelayCommand]
@@ -217,7 +230,10 @@ public partial class AppViewModel : ObservableObject
         if (externalUserId != (OneSignal.User.ExternalId ?? _prefs.ExternalUserId))
             return;
         _prefs.JwtToken = token;
-        await FetchUserDataFromApiAsync();
+        // A user whose Create User is still held has no OneSignal ID; the user-state change
+        // fetches once native sends it.
+        if (!string.IsNullOrEmpty(OneSignal.User.OneSignalId))
+            await FetchUserDataFromApiAsync(replace: true);
     }
 
     // Clears only the cached choice. SetLanguage("") would send the device
@@ -730,7 +746,7 @@ public partial class AppViewModel : ObservableObject
         });
     }
 
-    public async Task FetchUserDataFromApiAsync()
+    public async Task FetchUserDataFromApiAsync(bool replace = false)
     {
         var requestId = ++_requestSequence;
         IsLoading = true;
@@ -756,6 +772,13 @@ public partial class AppViewModel : ObservableObject
             if (_requestSequence != requestId)
                 return;
 
+            if (replace)
+            {
+                AliasesList.Clear();
+                TagsList.Clear();
+                EmailsList.Clear();
+                SmsNumbersList.Clear();
+            }
             MergePairs(AliasesList, userData.Aliases);
             MergePairs(TagsList, userData.Tags);
             MergeUnique(EmailsList, userData.Emails);

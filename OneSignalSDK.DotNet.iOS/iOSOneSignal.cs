@@ -90,6 +90,5 @@ public class iOSOneSignal : IOneSignal
     public void Logout()
     {
         OneSignalNative.Logout();
-        ((iOSUserManager)User).ClearHeldJwtInvalidations();
     }
 }
