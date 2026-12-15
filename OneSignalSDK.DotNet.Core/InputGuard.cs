@@ -15,7 +15,7 @@ namespace OneSignalSDK.DotNet.Core
         // Android updateUserJwt drops a value with a NUL, and login stores one that will 401.
         public static bool IsUnusableJwtArgument(string? value)
         {
-            return string.IsNullOrEmpty(value) || value!.IndexOf('\0') >= 0;
+            return string.IsNullOrWhiteSpace(value) || value!.IndexOf('\0') >= 0;
         }
 
         public static bool IsInvalidJwtArgument(string? value, string api)
@@ -23,7 +23,7 @@ namespace OneSignalSDK.DotNet.Core
             if (!IsUnusableJwtArgument(value))
                 return false;
             global::System.Diagnostics.Debug.WriteLine(
-                "OneSignal: " + api + " must be non-empty and contain no NUL character"
+                "OneSignal: " + api + " must not be blank or contain a NUL character"
             );
             return true;
         }

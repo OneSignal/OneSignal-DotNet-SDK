@@ -117,5 +117,6 @@ public class AndroidOneSignal : IOneSignal
     public void Logout()
     {
         OneSignalNative.Logout();
+        ((AndroidUserManager)User).ClearHeldJwtInvalidations();
     }
 }
