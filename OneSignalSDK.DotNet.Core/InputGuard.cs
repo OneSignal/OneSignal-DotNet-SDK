@@ -12,7 +12,7 @@ namespace OneSignalSDK.DotNet.Core
             return true;
         }
 
-        // Android updateUserJwt drops a value with a NUL, and login stores one that will 401.
+        // Android updateUserJwt drops a value with a NUL, and every request fails once login stores one.
         public static bool IsUnusableJwtArgument(string? value)
         {
             return string.IsNullOrWhiteSpace(value) || value!.IndexOf('\0') >= 0;
