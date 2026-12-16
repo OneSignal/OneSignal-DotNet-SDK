@@ -55,7 +55,6 @@ public class iOSOneSignal : IOneSignal
 
         OneSignalNative.Initialize(appId, new NSDictionary());
 
-        ((iOSUserManager)User).RegisterJwtInvalidatedListener();
         ((iOSUserManager)User).Initialize();
         ((iOSNotificationsManager)Notifications).Initialize();
         ((iOSInAppMessagesManager)InAppMessages).Initialize();
@@ -72,7 +71,6 @@ public class iOSOneSignal : IOneSignal
             return;
         }
         OneSignalNative.Login(externalId, jwtBearerToken!);
-        ((iOSUserManager)User).JwtAnswered(externalId);
     }
 
     public void UpdateUserJwt(string externalId, string token)
@@ -84,7 +82,6 @@ public class iOSOneSignal : IOneSignal
         )
             return;
         OneSignalNative.UpdateUserJwt(externalId, token);
-        ((iOSUserManager)User).JwtAnswered(externalId);
     }
 
     public void Logout()

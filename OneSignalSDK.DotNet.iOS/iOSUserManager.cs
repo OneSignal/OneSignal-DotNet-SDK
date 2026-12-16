@@ -43,31 +43,52 @@ namespace OneSignalSDK.DotNet.iOS
         public string? ExternalId => OneSignalNative.User.ExternalId;
         public event EventHandler<UserStateChangedEventArgs>? Changed;
 
-        private readonly UserJwtInvalidatedRelay _jwtInvalidatedRelay;
-
-        // Native holds listeners weakly, so this field keeps it alive.
-        private InternalUserJwtInvalidatedListener? _jwtInvalidatedListener;
-
-        public iOSUserManager()
-        {
-            _jwtInvalidatedRelay = new UserJwtInvalidatedRelay(this);
-        }
+        // One native listener per handler: native replays asks still pending (never answered by a
+        // token, logout included) to each listener as it is added. Native holds listeners weakly,
+        // so this list keeps them alive.
+        private readonly List<(
+            EventHandler<UserJwtInvalidatedEventArgs> Handler,
+            InternalUserJwtInvalidatedListener Listener
+        )> _jwtInvalidatedListeners =
+            new List<(
+                EventHandler<UserJwtInvalidatedEventArgs>,
+                InternalUserJwtInvalidatedListener
+            )>();
 
         public event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated
         {
-            add => _jwtInvalidatedRelay.Add(value);
-            remove => _jwtInvalidatedRelay.Remove(value);
+            add
+            {
+                if (value == null)
+                    return;
+                var listener = new InternalUserJwtInvalidatedListener(this, value);
+                lock (_jwtInvalidatedListeners)
+                {
+                    _jwtInvalidatedListeners.Add((value, listener));
+                }
+                OneSignalNative.AddUserJwtInvalidatedListener(listener);
+            }
+            remove
+            {
+                if (value == null)
+                    return;
+                InternalUserJwtInvalidatedListener? listener = null;
+                lock (_jwtInvalidatedListeners)
+                {
+                    var index = _jwtInvalidatedListeners.FindLastIndex(entry =>
+                        entry.Handler == value
+                    );
+                    if (index < 0)
+                        return;
+                    listener = _jwtInvalidatedListeners[index].Listener;
+                    _jwtInvalidatedListeners.RemoveAt(index);
+                }
+                // Native may already have queued a replay to this listener; it must not reach a
+                // handler that was removed.
+                listener.Removed = true;
+                OneSignalNative.RemoveUserJwtInvalidatedListener(listener);
+            }
         }
-
-        internal void RegisterJwtInvalidatedListener()
-        {
-            if (_jwtInvalidatedListener != null)
-                return;
-            _jwtInvalidatedListener = new InternalUserJwtInvalidatedListener(_jwtInvalidatedRelay);
-            OneSignalNative.AddUserJwtInvalidatedListener(_jwtInvalidatedListener);
-        }
-
-        internal void JwtAnswered(string externalId) => _jwtInvalidatedRelay.Answered(externalId);
 
         public void AddAlias(string label, string id)
         {
@@ -192,16 +213,35 @@ namespace OneSignalSDK.DotNet.iOS
         private sealed class InternalUserJwtInvalidatedListener
             : Com.OneSignal.iOS.OSUserJwtInvalidatedListener
         {
-            private readonly UserJwtInvalidatedRelay _relay;
+            private readonly iOSUserManager _manager;
+            private readonly EventHandler<UserJwtInvalidatedEventArgs> _handler;
 
-            public InternalUserJwtInvalidatedListener(UserJwtInvalidatedRelay relay)
+            public volatile bool Removed;
+
+            public InternalUserJwtInvalidatedListener(
+                iOSUserManager manager,
+                EventHandler<UserJwtInvalidatedEventArgs> handler
+            )
             {
-                _relay = relay;
+                _manager = manager;
+                _handler = handler;
             }
 
             public override void OnUserJwtInvalidatedWithEvent(OSUserJwtInvalidatedEvent e)
             {
-                _relay.Invalidated(e.ExternalId);
+                if (Removed || string.IsNullOrEmpty(e.ExternalId))
+                    return;
+                // A managed exception must not unwind into the native caller.
+                try
+                {
+                    _handler(_manager, new UserJwtInvalidatedEventArgs(e.ExternalId));
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        "OneSignal: UserJwtInvalidated handler threw: " + ex.Message
+                    );
+                }
             }
         }
 
