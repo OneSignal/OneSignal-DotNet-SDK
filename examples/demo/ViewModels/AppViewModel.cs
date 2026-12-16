@@ -151,10 +151,7 @@ public partial class AppViewModel : ObservableObject
 
         var onesignalId = OneSignal.User.OneSignalId;
         OneSignalId = FormatId(onesignalId);
-        if (!string.IsNullOrEmpty(onesignalId))
-        {
-            await FetchUserDataFromApiAsync();
-        }
+        await FetchUserDataFromApiAsync();
     }
 
     public async Task PromptPushAsync()
@@ -179,35 +176,26 @@ public partial class AppViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(externalUserId))
             return;
-        if (externalUserId == _prefs.ExternalUserId)
+        var switching = externalUserId != _prefs.ExternalUserId;
+        if (switching)
         {
-            // Same user: native emits no user change and keeps its token when none is passed.
-            if (jwt != null)
-                _prefs.JwtToken = jwt;
-            OneSignal.Login(externalUserId, jwt);
-            ResetLanguagePicker();
-            LogService.Info($"Login: {externalUserId}");
-            await FetchUserDataFromApiAsync();
-            return;
+            // Drops any fetch still in flight for the previous user.
+            _requestSequence++;
+            ClearUserData();
+            // The user-state change can arrive right after Login, and its fetch reads this back.
+            _prefs.ExternalUserId = externalUserId;
+            UpdateUserStatus(externalUserId);
         }
-
-        IsLoading = true;
-        // Drops any fetch still in flight for the previous user.
-        _requestSequence++;
-        ClearUserData();
-        // The user-state change can arrive right after Login, and its fetch reads these back.
-        _prefs.ExternalUserId = externalUserId;
-        _prefs.JwtToken = jwt;
+        // A same-user login with no token keeps native's token, so the cache keeps its copy too.
+        if (jwt != null || switching)
+            _prefs.JwtToken = jwt;
         OneSignal.Login(externalUserId, jwt);
         ResetLanguagePicker();
-        UpdateUserStatus(externalUserId);
         LogService.Info($"Login: {externalUserId}");
-        // The signed lookup needs no OneSignal ID, so a returning user loads now. iOS sends no
-        // user-state change when switching back to the last user it reported.
-        if (!string.IsNullOrWhiteSpace(jwt))
-            await FetchUserDataFromApiAsync();
-        // Otherwise the user-state change runs FetchUserDataFromApiAsync once the new OneSignal
-        // ID is assigned, and that fetch clears IsLoading.
+        // The signed lookup needs no OneSignal ID, and iOS sends no user-state change when
+        // switching back to the last user it reported. Without a lookup yet, the user-state
+        // change fetches.
+        await FetchUserDataFromApiAsync();
     }
 
     [RelayCommand]
@@ -713,12 +701,7 @@ public partial class AppViewModel : ObservableObject
         {
             LogService.Show($"JWT invalidated: {args.ExternalId}");
             if (args.ExternalId == _prefs.ExternalUserId)
-            {
                 _prefs.JwtToken = null;
-                // A login waiting on this user's token gets no user-state change until a new
-                // one is supplied.
-                IsLoading = false;
-            }
         });
     }
 
@@ -742,19 +725,11 @@ public partial class AppViewModel : ObservableObject
 
             OneSignalId = FormatId(nextOneSignalId);
             UpdateUserStatus(nextExternalId ?? _prefs.ExternalUserId);
-
-            // Skip the API fetch until the backend has assigned a OneSignal ID;
-            // /users/by/onesignal_id/ would 404 otherwise.
-            if (nextOneSignalId == null)
-            {
-                IsLoading = false;
-                return;
-            }
-
             await FetchUserDataFromApiAsync();
         });
     }
 
+    // Every caller ends here, so this alone sets and clears IsLoading.
     public async Task FetchUserDataFromApiAsync()
     {
         var requestId = ++_requestSequence;
@@ -762,10 +737,21 @@ public partial class AppViewModel : ObservableObject
 
         try
         {
-            // Identity-verified apps reject unauthenticated lookups, and a logged-in user there
-            // always has a JWT, so a cached token selects the signed external_id lookup.
-            var externalId = _prefs.ExternalUserId;
-            var jwt = string.IsNullOrEmpty(externalId) ? null : _prefs.JwtToken;
+            var externalId = EmptyToNull(_prefs.ExternalUserId);
+            var nativeExternalId = EmptyToNull(OneSignal.User.ExternalId);
+            if (nativeExternalId != externalId)
+            {
+                // Without privacy consent native ignores Login, so it can still be on another
+                // user.
+                LogService.Info(
+                    $"Fetch user skipped: SDK user is {nativeExternalId ?? "anonymous"}"
+                );
+                return;
+            }
+            // Signed when the cached user has a JWT, as Identity Verification apps require;
+            // otherwise native's OneSignal ID once the backend has assigned one. Without either,
+            // the user-state change calls this again.
+            var jwt = externalId == null ? null : EmptyToNull(_prefs.JwtToken);
             var onesignalId = OneSignal.User.OneSignalId;
             if (jwt == null && string.IsNullOrEmpty(onesignalId))
                 return;
@@ -779,7 +765,7 @@ public partial class AppViewModel : ObservableObject
 
             // Drop the response if a newer fetch has started, or the user changed, while we were
             // awaiting.
-            if (_requestSequence != requestId || _prefs.ExternalUserId != externalId)
+            if (_requestSequence != requestId || EmptyToNull(_prefs.ExternalUserId) != externalId)
                 return;
 
             // Merge, not replace: writes held while the JWT was invalid can still be queued when
@@ -788,9 +774,6 @@ public partial class AppViewModel : ObservableObject
             MergePairs(TagsList, userData.Tags);
             MergeUnique(EmailsList, userData.Emails);
             MergeUnique(SmsNumbersList, userData.SmsNumbers);
-
-            if (userData.ExternalId != null)
-                UpdateUserStatus(userData.ExternalId);
         }
         catch (Exception e)
         {
@@ -802,6 +785,8 @@ public partial class AppViewModel : ObservableObject
                 IsLoading = false;
         }
     }
+
+    private static string? EmptyToNull(string? value) => string.IsNullOrEmpty(value) ? null : value;
 
     private static void MergePairs(
         ObservableCollection<KeyValuePair<string, string>> target,
