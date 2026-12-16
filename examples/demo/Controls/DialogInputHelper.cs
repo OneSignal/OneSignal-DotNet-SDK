@@ -11,6 +11,7 @@ public sealed class DialogInputField
     public required string Placeholder { get; init; }
     public string? AutomationId { get; init; }
     public Keyboard Keyboard { get; init; } = Keyboard.Plain;
+    public string? InitialValue { get; init; }
 
     /// <summary>The confirm action stays disabled until this field is filled.</summary>
     public bool Required { get; init; }
@@ -246,6 +247,7 @@ public static class DialogInputHelper
             }
             : new Entry();
         input.Placeholder = field.Placeholder;
+        input.Text = field.InitialValue;
         input.AutomationId = field.AutomationId ?? string.Empty;
         input.Keyboard = field.Keyboard;
         input.IsTextPredictionEnabled = false;

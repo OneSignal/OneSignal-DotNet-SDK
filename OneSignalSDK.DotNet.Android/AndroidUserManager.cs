@@ -56,6 +56,49 @@ namespace OneSignalSDK.DotNet.Android
 
         public event EventHandler<UserStateChangedEventArgs>? Changed;
 
+        private readonly UserJwtInvalidatedRelay _jwtInvalidatedRelay;
+        private readonly object _jwtListenerLock = new object();
+        private InternalUserJwtInvalidatedListener? _jwtInvalidatedListener;
+
+        public AndroidUserManager()
+        {
+            _jwtInvalidatedRelay = new UserJwtInvalidatedRelay(this);
+        }
+
+        public event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated
+        {
+            add => _jwtInvalidatedRelay.Add(value);
+            remove => _jwtInvalidatedRelay.Remove(value);
+        }
+
+        // Native delivers an invalidation only to listeners registered when the 401 lands, so this
+        // is registered at Initialize rather than when a handler is added.
+        internal void RegisterJwtInvalidatedListener()
+        {
+            lock (_jwtListenerLock)
+            {
+                if (_jwtInvalidatedListener != null)
+                    return;
+                var listener = new InternalUserJwtInvalidatedListener(_jwtInvalidatedRelay);
+                try
+                {
+                    OneSignalNative.AddUserJwtInvalidatedListener(listener);
+                }
+                catch (Java.Lang.IllegalStateException)
+                {
+                    // Native throws until init has started, or after it failed. The next
+                    // Initialize retries.
+                    System.Diagnostics.Debug.WriteLine(
+                        "OneSignal: JWT invalidated listener deferred until OneSignal is initialized"
+                    );
+                    return;
+                }
+                _jwtInvalidatedListener = listener;
+            }
+        }
+
+        internal void JwtAnswered(string externalId) => _jwtInvalidatedRelay.Answered(externalId);
+
         public void AddAlias(string label, string id)
         {
             if (
@@ -170,6 +213,23 @@ namespace OneSignalSDK.DotNet.Android
             {
                 OneSignalId = onesignalId;
                 ExternalId = externalId;
+            }
+        }
+
+        private sealed class InternalUserJwtInvalidatedListener
+            : Java.Lang.Object,
+                Com.OneSignal.Android.IUserJwtInvalidatedListener
+        {
+            private readonly UserJwtInvalidatedRelay _relay;
+
+            public InternalUserJwtInvalidatedListener(UserJwtInvalidatedRelay relay)
+            {
+                _relay = relay;
+            }
+
+            public void OnUserJwtInvalidated(Com.OneSignal.Android.UserJwtInvalidatedEvent e)
+            {
+                _relay.Invalidated(e.ExternalId);
             }
         }
 

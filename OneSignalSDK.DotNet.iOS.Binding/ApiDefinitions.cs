@@ -503,6 +503,32 @@ namespace Com.OneSignal.iOS
         void OnUserStateDidChangeWithState(OSUserChangedState state);
     }
 
+    // @interface OSUserJwtInvalidatedEvent : NSObject
+    [BaseType(typeof(NSObject), Name = "_TtC13OneSignalUser25OSUserJwtInvalidatedEvent")]
+    [DisableDefaultCtor]
+    interface OSUserJwtInvalidatedEvent
+    {
+        // @property (nonatomic, readonly, copy) NSString * _Nonnull externalId;
+        [Export("externalId")]
+        string ExternalId { get; }
+
+        // -(NSDictionary * _Nonnull)jsonRepresentation;
+        [Export("jsonRepresentation")]
+        NSDictionary JsonRepresentation { get; }
+    }
+
+    // @protocol OSUserJwtInvalidatedListener
+    [Protocol(Name = "_TtP13OneSignalUser28OSUserJwtInvalidatedListener_")]
+    [Model]
+    [BaseType(typeof(NSObject))]
+    interface OSUserJwtInvalidatedListener
+    {
+        // @required -(void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent * _Nonnull)event;
+        [Abstract]
+        [Export("onUserJwtInvalidatedWithEvent:")]
+        void OnUserJwtInvalidatedWithEvent(OSUserJwtInvalidatedEvent @event);
+    }
+
     // @protocol OSUser
     [Protocol(Name = "_TtP13OneSignalUser6OSUser_")]
     [BaseType(typeof(NSObject))]
@@ -603,11 +629,6 @@ namespace Com.OneSignal.iOS
         //[Abstract]
         [Export("setLanguage:")]
         void SetLanguage(string language);
-
-        // @required -(void)onJwtExpiredWithExpiredHandler:(void (^ _Nonnull)(NSString * _Nonnull, __attribute__((noescape)) void (^ _Nonnull)(NSString * _Nonnull)))expiredHandler;
-        //[Abstract]
-        //[Export ("onJwtExpiredWithExpiredHandler:")]
-        //void OnJwtExpiredWithExpiredHandler(Action<NSString, Action<NSString>> expiredHandler);
 
         // @required -(void)trackEventWithName:(NSString * _Nonnull)name properties:(NSDictionary<NSString *, id> * _Nullable)properties;
         //[Abstract]
@@ -918,6 +939,21 @@ namespace Com.OneSignal.iOS
         [Static]
         [Export("login:withToken:")]
         void Login(string externalId, [NullAllowed] string token);
+
+        // +(void)addUserJwtInvalidatedListener:(id<OSUserJwtInvalidatedListener> _Nonnull)listener;
+        [Static]
+        [Export("addUserJwtInvalidatedListener:")]
+        void AddUserJwtInvalidatedListener(OSUserJwtInvalidatedListener listener);
+
+        // +(void)removeUserJwtInvalidatedListener:(id<OSUserJwtInvalidatedListener> _Nonnull)listener;
+        [Static]
+        [Export("removeUserJwtInvalidatedListener:")]
+        void RemoveUserJwtInvalidatedListener(OSUserJwtInvalidatedListener listener);
+
+        // +(void)updateUserJwt:(NSString * _Nonnull)externalId withToken:(NSString * _Nonnull)token;
+        [Static]
+        [Export("updateUserJwt:withToken:")]
+        void UpdateUserJwt(string externalId, string token);
 
         // +(void)logout;
         [Static]
