@@ -60,7 +60,8 @@ namespace OneSignalSDK.DotNet.Core.User
         /// <see cref="IOneSignal.UpdateUserJwt(string, string)"/>.
         ///
         /// An invalidation that has not been answered yet is replayed to each handler when it is
-        /// added. See
+        /// added. Handlers may run on a background thread, so switch to the UI thread before
+        /// touching UI. See
         /// <a href="https://documentation.onesignal.com/docs/identity-verification">Identity Verification | OneSignal</a>
         /// </summary>
         event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated;

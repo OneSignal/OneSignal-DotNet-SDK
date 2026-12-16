@@ -201,7 +201,6 @@ public partial class AppViewModel : ObservableObject
     [RelayCommand]
     public async Task LogoutUserAsync()
     {
-        IsLoading = true;
         _requestSequence++;
         OneSignal.Logout();
         _prefs.ExternalUserId = null;
