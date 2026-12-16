@@ -1,5 +1,4 @@
 using OneSignalDemo.Controls;
-using OneSignalDemo.Services;
 using OneSignalDemo.ViewModels;
 
 namespace OneSignalDemo.Controls.Sections;
@@ -92,6 +91,7 @@ public partial class UserSection : ContentView
         ExternalIdRow.Value = vm.ExternalIdDisplay;
         LoginButton.Text = vm.LoginButtonText;
         LogoutButton.IsVisible = vm.IsLoggedIn;
+        UpdateUserJwtButton.IsVisible = vm.IsLoggedIn;
     }
 
     private void UpdateLanguageSelection(AppViewModel vm)
@@ -129,19 +129,14 @@ public partial class UserSection : ContentView
                 AutomationId = "login_user_id_input",
                 Required = true,
             },
+            new()
+            {
+                Key = "jwt",
+                Placeholder = "JWT Token (optional)",
+                AutomationId = "login_user_jwt_input",
+                Multiline = true,
+            },
         };
-        if (AppConfig.ShowJwt)
-        {
-            fields.Add(
-                new()
-                {
-                    Key = "jwt",
-                    Placeholder = "JWT Token (optional)",
-                    AutomationId = "login_user_jwt_input",
-                    Multiline = true,
-                }
-            );
-        }
 
         var form = await DialogInputHelper.ShowForm(
             _parentPage,
@@ -155,6 +150,44 @@ public partial class UserSection : ContentView
 
         var jwt = form.GetValueOrDefault("jwt");
         await _viewModel.LoginUserAsync(form["externalId"], string.IsNullOrEmpty(jwt) ? null : jwt);
+    }
+
+    private async void OnUpdateUserJwtClicked(object? sender, EventArgs e)
+    {
+        if (_parentPage == null || _viewModel == null)
+            return;
+
+        var fields = new List<DialogInputField>
+        {
+            new()
+            {
+                Key = "externalId",
+                Placeholder = "External User Id",
+                AutomationId = "update_jwt_external_id_input",
+                Required = true,
+                InitialValue = _viewModel.IsLoggedIn ? _viewModel.ExternalIdDisplay : null,
+            },
+            new()
+            {
+                Key = "token",
+                Placeholder = "JWT Token",
+                AutomationId = "update_jwt_token_input",
+                Required = true,
+                Multiline = true,
+            },
+        };
+
+        var form = await DialogInputHelper.ShowForm(
+            _parentPage,
+            "Update User JWT",
+            fields,
+            "Update",
+            "update_jwt_confirm_button"
+        );
+        if (form == null)
+            return;
+
+        await _viewModel.UpdateUserJwtAsync(form["externalId"], form["token"]);
     }
 
     private async void OnLogoutClicked(object? sender, EventArgs e)

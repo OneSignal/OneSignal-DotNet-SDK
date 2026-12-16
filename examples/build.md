@@ -82,7 +82,7 @@ SDK reference via project reference:
 - Loader: `Services/DotEnv.cs` (custom, no third-party env package).
 - Files: `.env` and `.env.example` at the demo root.
 - Bundled as a `MauiAsset` with `LogicalName="appenv"` (Android's aapt2 silently drops assets whose name starts with `.`; the workaround is documented inline in `demo.csproj` and `DotEnv.cs`).
-- Loaded keys: `ONESIGNAL_APP_ID`, `ONESIGNAL_API_KEY`, `ONESIGNAL_ANDROID_CHANNEL_ID`, `SHOW_JWT` (read through `Services/AppConfig.cs`).
+- Loaded keys: `ONESIGNAL_APP_ID`, `ONESIGNAL_API_KEY`, `ONESIGNAL_ANDROID_CHANNEL_ID`.
 - `MauiProgram.cs` calls `DotEnv.Load()` after `builder.Build()`. When `ONESIGNAL_APP_ID` is missing or empty, it falls back to the shared demo app (`1154c350-e715-4b71-a58b-1b84b6745baa`).
 
 ---
@@ -94,6 +94,7 @@ Call the static `OneSignal` class from `OneSignalSDK.DotNet` directly inside `Ap
 | Operation | SDK Call |
 |---|---|
 | LoginUser(externalUserId, jwt?) | `OneSignal.Login(externalUserId, jwt)` |
+| UpdateUserJwt(externalUserId, token) | `OneSignal.UpdateUserJwt(externalUserId, token)` |
 | LogoutUser() | `OneSignal.Logout()` |
 | SetLanguage(code) | `OneSignal.User.Language = code` (empty string restores the device language) |
 | AddAlias(label, id) | `OneSignal.User.AddAlias(label, id)` |
@@ -135,6 +136,15 @@ Call the static `OneSignal` class from `OneSignalSDK.DotNet` directly inside `Ap
 | GetOnesignalId() | `OneSignal.User.OneSignalId` |
 
 REST API client uses `HttpClient`. JSON parsing via `System.Text.Json`.
+
+### Identity Verification
+
+- The JWT from Login and Update User JWT is cached in `PreferencesService.JwtToken`. With a cached JWT, `FetchUserDataFromApiAsync` uses `GET /users/by/external_id/{id}` with `Authorization: Bearer`. Logout clears it, and the JWT invalidated handler clears it for the logged-in user.
+- Every login, Update User JWT for the logged-in user, the user-state change and the initial load call `FetchUserDataFromApiAsync`, the only place that sets and clears the loading state. It reads the external ID from `PreferencesService`, never writes it back, and drops a response if the cached external ID changed while it was in flight. It skips the GET when native's external ID differs from the cached one (without privacy consent native ignores `Login`), and when there is no JWT and no OneSignal ID yet.
+- Login writes the external ID (on a switch) and JWT to `PreferencesService` before calling `OneSignal.Login`, because the user-state change can arrive right after it and its fetch reads them back. A same-user login without a JWT keeps the cached one, as native keeps its token. The signed lookup needs no OneSignal ID, so a returning user with a JWT loads even when iOS sends no user-state change.
+- A 404 from the signed `external_id` lookup means Create User is still held; it logs to the console as "not created yet" and the user-state change fetches once the user exists. Any other failed user fetch (non-2xx or exception) logs to the on-screen log with the lookup used (`external_id <id>` or `onesignal_id <id>`) and the status code or exception message. The bearer token is never logged.
+- Every fetch merges the response into the aliases, tags, emails and SMS lists rather than replacing them, so writes still queued after a JWT recovery stay visible. A server value wins for an existing key, and a refetch never drops a row the server stopped returning; a switch to another user clears the lists first.
+- An email or SMS removed right after a login with a JWT, before native has fetched the user, can still be on the server: the signed GET can list it before native's subscription store has it, and native skips removing a subscription it does not have. A refetch cannot tell this apart from a normal remove the server has not processed yet.
 
 ---
 
@@ -184,7 +194,7 @@ OneSignal.User.Changed += OnUserChanged;
 - Navigate to the secondary page via `Navigation.PushAsync(new SecondaryPage())` -- no Shell.
 - Triggers list state: `ObservableCollection<KeyValuePair<string, string>>`.
 - Push section rows, top to bottom: Push ID, Status (read-only: `Subscribed` when opted in AND permission granted AND a push token is present, else `Unsubscribed`; `AutomationId="push_subscription_status"`), Opted In toggle (`push_enabled_toggle`).
-- User section card ends with a Language `Picker` (`user_language_dropdown`): "Device Default" (empty code) followed by the shared language list. The selection is cached in `PreferencesService.Language`. Login and logout reset the picker to Device Default locally (clear the cached value and UI state) without calling `SetLanguage`, since an empty code would send the device language and overwrite the user's backend value.
+- User section card ends with a Language `Picker` (`user_language_dropdown`): "Device Default" (empty code) followed by the shared language list. The selection is cached in `PreferencesService.Language`. Login (including a same-user login) and logout reset the picker to Device Default locally (clear the cached value and UI state) without calling `SetLanguage`, since an empty code would send the device language and overwrite the user's backend value.
 - Track Event JSON parsing: `System.Text.Json` into `Dictionary<string, object>`; show inline red error label on invalid JSON; TRACK button does NOT close the modal when validation fails.
 
 ---
