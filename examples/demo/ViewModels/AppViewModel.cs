@@ -187,10 +187,7 @@ public partial class AppViewModel : ObservableObject
             OneSignal.Login(externalUserId, jwt);
             ResetLanguagePicker();
             LogService.Info($"Login: {externalUserId}");
-            if (!string.IsNullOrEmpty(OneSignal.User.OneSignalId))
-                await FetchUserDataFromApiAsync(replace: true);
-            else
-                IsLoading = false;
+            await FetchUserDataFromApiAsync();
             return;
         }
 
@@ -205,8 +202,12 @@ public partial class AppViewModel : ObservableObject
         ResetLanguagePicker();
         UpdateUserStatus(externalUserId);
         LogService.Info($"Login: {externalUserId}");
-        // The user-state change runs FetchUserDataFromApiAsync once the new OneSignal ID is
-        // assigned, and that fetch clears IsLoading.
+        // The signed lookup needs no OneSignal ID, so a returning user loads now. iOS sends no
+        // user-state change when switching back to the last user it reported.
+        if (!string.IsNullOrWhiteSpace(jwt))
+            await FetchUserDataFromApiAsync();
+        // Otherwise the user-state change runs FetchUserDataFromApiAsync once the new OneSignal
+        // ID is assigned, and that fetch clears IsLoading.
     }
 
     [RelayCommand]
@@ -233,12 +234,7 @@ public partial class AppViewModel : ObservableObject
         if (externalUserId != (OneSignal.User.ExternalId ?? _prefs.ExternalUserId))
             return;
         _prefs.JwtToken = token;
-        // A user whose Create User is still held has no OneSignal ID; the user-state change
-        // fetches once native sends it.
-        if (!string.IsNullOrEmpty(OneSignal.User.OneSignalId))
-            await FetchUserDataFromApiAsync(replace: true);
-        else
-            IsLoading = false;
+        await FetchUserDataFromApiAsync();
     }
 
     // Clears only the cached choice. SetLanguage("") would send the device
@@ -717,7 +713,12 @@ public partial class AppViewModel : ObservableObject
         {
             LogService.Show($"JWT invalidated: {args.ExternalId}");
             if (args.ExternalId == _prefs.ExternalUserId)
+            {
                 _prefs.JwtToken = null;
+                // A login waiting on this user's token gets no user-state change until a new
+                // one is supplied.
+                IsLoading = false;
+            }
         });
     }
 
@@ -754,7 +755,7 @@ public partial class AppViewModel : ObservableObject
         });
     }
 
-    public async Task FetchUserDataFromApiAsync(bool replace = false)
+    public async Task FetchUserDataFromApiAsync()
     {
         var requestId = ++_requestSequence;
         IsLoading = true;
@@ -763,7 +764,7 @@ public partial class AppViewModel : ObservableObject
         {
             // Identity-verified apps reject unauthenticated lookups, and a logged-in user there
             // always has a JWT, so a cached token selects the signed external_id lookup.
-            var externalId = OneSignal.User.ExternalId;
+            var externalId = _prefs.ExternalUserId;
             var jwt = string.IsNullOrEmpty(externalId) ? null : _prefs.JwtToken;
             var onesignalId = OneSignal.User.OneSignalId;
             if (jwt == null && string.IsNullOrEmpty(onesignalId))
@@ -776,27 +777,20 @@ public partial class AppViewModel : ObservableObject
             if (userData == null)
                 return;
 
-            // Drop the response if a newer fetch has started while we were awaiting.
-            if (_requestSequence != requestId)
+            // Drop the response if a newer fetch has started, or the user changed, while we were
+            // awaiting.
+            if (_requestSequence != requestId || _prefs.ExternalUserId != externalId)
                 return;
 
-            if (replace)
-            {
-                AliasesList.Clear();
-                TagsList.Clear();
-                EmailsList.Clear();
-                SmsNumbersList.Clear();
-            }
+            // Merge, not replace: writes held while the JWT was invalid can still be queued when
+            // this GET returns, and replacing would drop them from the lists until the next login.
             MergePairs(AliasesList, userData.Aliases);
             MergePairs(TagsList, userData.Tags);
             MergeUnique(EmailsList, userData.Emails);
             MergeUnique(SmsNumbersList, userData.SmsNumbers);
 
             if (userData.ExternalId != null)
-            {
                 UpdateUserStatus(userData.ExternalId);
-                _prefs.ExternalUserId = userData.ExternalId;
-            }
         }
         catch (Exception e)
         {

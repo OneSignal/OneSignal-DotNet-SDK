@@ -244,6 +244,12 @@ public class OneSignalApiService
                 request.Headers.Authorization =
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
             var response = await client.SendAsync(request);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound && jwt != null)
+            {
+                // Create User is still held; the user-state change fetches once it lands.
+                LogService.Info($"Fetch user by {aliasLabel} {aliasId}: not created yet");
+                return null;
+            }
             if (!response.IsSuccessStatusCode)
             {
                 LogService.Error(
