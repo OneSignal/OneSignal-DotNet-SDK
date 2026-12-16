@@ -226,33 +226,39 @@ public class OneSignalApiService
     }
 
     public Task<UserData?> FetchUserAsync(string onesignalId) =>
-        FetchUserAsync($"onesignal_id/{Uri.EscapeDataString(onesignalId)}", null);
+        FetchUserAsync("onesignal_id", onesignalId, null);
 
     public Task<UserData?> FetchUserByExternalIdAsync(string externalId, string jwt) =>
-        FetchUserAsync($"external_id/{Uri.EscapeDataString(externalId)}", jwt);
+        FetchUserAsync("external_id", externalId, jwt);
 
-    private async Task<UserData?> FetchUserAsync(string alias, string? jwt)
+    private async Task<UserData?> FetchUserAsync(string aliasLabel, string aliasId, string? jwt)
     {
         try
         {
             using var client = new HttpClient();
             using var request = new HttpRequestMessage(
                 HttpMethod.Get,
-                $"https://api.onesignal.com/apps/{_appId}/users/by/{alias}"
+                $"https://api.onesignal.com/apps/{_appId}/users/by/{aliasLabel}/{Uri.EscapeDataString(aliasId)}"
             );
             if (jwt != null)
                 request.Headers.Authorization =
                     new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", jwt);
             var response = await client.SendAsync(request);
             if (!response.IsSuccessStatusCode)
+            {
+                LogService.Error(
+                    $"Fetch user by {aliasLabel} {aliasId} failed: {(int)response.StatusCode} {response.StatusCode}"
+                );
                 return null;
+            }
 
             var json = await response.Content.ReadAsStringAsync();
             var doc = JsonDocument.Parse(json);
             return UserData.FromJson(doc.RootElement);
         }
-        catch
+        catch (Exception e)
         {
+            LogService.Error($"Fetch user by {aliasLabel} {aliasId} failed: {e.Message}");
             return null;
         }
     }

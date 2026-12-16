@@ -187,7 +187,10 @@ public partial class AppViewModel : ObservableObject
             OneSignal.Login(externalUserId, jwt);
             ResetLanguagePicker();
             LogService.Info($"Login: {externalUserId}");
-            await FetchUserDataFromApiAsync(replace: true);
+            if (!string.IsNullOrEmpty(OneSignal.User.OneSignalId))
+                await FetchUserDataFromApiAsync(replace: true);
+            else
+                IsLoading = false;
             return;
         }
 
@@ -234,6 +237,8 @@ public partial class AppViewModel : ObservableObject
         // fetches once native sends it.
         if (!string.IsNullOrEmpty(OneSignal.User.OneSignalId))
             await FetchUserDataFromApiAsync(replace: true);
+        else
+            IsLoading = false;
     }
 
     // Clears only the cached choice. SetLanguage("") would send the device
@@ -740,7 +745,10 @@ public partial class AppViewModel : ObservableObject
             // Skip the API fetch until the backend has assigned a OneSignal ID;
             // /users/by/onesignal_id/ would 404 otherwise.
             if (nextOneSignalId == null)
+            {
+                IsLoading = false;
                 return;
+            }
 
             await FetchUserDataFromApiAsync();
         });

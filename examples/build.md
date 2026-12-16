@@ -140,9 +140,10 @@ REST API client uses `HttpClient`. JSON parsing via `System.Text.Json`.
 ### Identity Verification
 
 - The JWT from Login and Update User JWT is cached in `PreferencesService.JwtToken`. With a cached JWT, `FetchUserDataFromApiAsync` uses `GET /users/by/external_id/{id}` with `Authorization: Bearer`. Logout clears it, and the JWT invalidated handler clears it for the logged-in user.
-- Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.Login`, because the user-state change can arrive right after it and its fetch reads them back. That fetch clears the loading state.
-- A same-user login gets no user-state change (native emits none), so it caches the JWT if one was given, resets the language picker, and calls `FetchUserDataFromApiAsync(replace: true)`.
-- Update User JWT for the logged-in user caches the token and calls `FetchUserDataFromApiAsync(replace: true)`, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401). The user-state change fetches once native sends it.
+- Login writes the external ID and JWT to `PreferencesService` before calling `OneSignal.Login`, because the user-state change can arrive right after it and its fetch reads them back. That fetch clears the loading state; a user-state change without a OneSignal ID (for example a login whose Create User was held on a 401 for a rejected JWT) skips the fetch and clears the loading state itself.
+- A same-user login gets no user-state change (native emits none), so it caches the JWT if one was given, resets the language picker, and calls `FetchUserDataFromApiAsync(replace: true)` if the user has a OneSignal ID; otherwise it clears the loading state.
+- Update User JWT for the logged-in user caches the token and calls `FetchUserDataFromApiAsync(replace: true)`, unless the user has no OneSignal ID yet (a login whose Create User was held on a 401). Then it clears the loading state, and the user-state change fetches once native sends it.
+- A failed user fetch (non-2xx or exception) logs to the on-screen log with the lookup used (`external_id <id>` or `onesignal_id <id>`) and the status code or exception message. The bearer token is never logged.
 - `replace: true` replaces the aliases, tags, emails and SMS lists with the response. Every other fetch merges.
 
 ---
