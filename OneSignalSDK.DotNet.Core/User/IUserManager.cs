@@ -55,7 +55,7 @@ namespace OneSignalSDK.DotNet.Core.User
 
         /// <summary>
         /// Fires when the SDK needs a JWT for <see cref="UserJwtInvalidatedEventArgs.ExternalId"/>,
-        /// because the current one was rejected or expired, or on iOS because a login gave none.
+        /// because the current one was rejected or expired, or because a login gave none.
         /// Fetch a fresh JWT from your backend and pass it to
         /// <see cref="IOneSignal.UpdateUserJwt(string, string)"/>.
         ///
