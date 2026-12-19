@@ -27,7 +27,6 @@
   <ItemGroup>
     <InternalsVisibleTo Include="OneSignalSDK.DotNet.Android" />
     <InternalsVisibleTo Include="OneSignalSDK.DotNet.iOS" />
-    <InternalsVisibleTo Include="OneSignalSDK.DotNet.Core.Tests" />
   </ItemGroup>
   <ItemGroup>
     <None Remove="User\" />
