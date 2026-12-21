@@ -65,20 +65,20 @@ public class iOSOneSignal : IOneSignal
         // Same as Initialize: native iOS externalId is non-optional, so null must stop here.
         if (InputGuard.IsMissing(externalId, "login: externalId"))
             return;
-        if (InputGuard.IsUnusableJwtArgument(jwtBearerToken))
+        if (jwtBearerToken == null)
         {
             OneSignalNative.Login(externalId);
             return;
         }
-        OneSignalNative.Login(externalId, jwtBearerToken!);
+        OneSignalNative.Login(externalId, jwtBearerToken);
     }
 
     public void UpdateUserJwt(string externalId, string token)
     {
         // Native declares both non-optional, so the binding would throw on null.
         if (
-            InputGuard.IsInvalidJwtArgument(externalId, "updateUserJwt: externalId")
-            || InputGuard.IsInvalidJwtArgument(token, "updateUserJwt: token")
+            InputGuard.IsMissing(externalId, "updateUserJwt: externalId")
+            || InputGuard.IsMissing(token, "updateUserJwt: token")
         )
             return;
         OneSignalNative.UpdateUserJwt(externalId, token);

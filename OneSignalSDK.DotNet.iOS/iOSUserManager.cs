@@ -43,9 +43,8 @@ namespace OneSignalSDK.DotNet.iOS
         public string? ExternalId => OneSignalNative.User.ExternalId;
         public event EventHandler<UserStateChangedEventArgs>? Changed;
 
-        // One native listener per handler: native replays asks still pending (never answered by a
-        // token, logout included) to each listener as it is added. Native holds listeners weakly,
-        // so this list keeps them alive.
+        // One native listener per handler: native replays asks still unanswered to each listener
+        // as it is added. Native holds listeners weakly, so this list keeps them alive.
         private readonly List<(
             EventHandler<UserJwtInvalidatedEventArgs> Handler,
             InternalUserJwtInvalidatedListener Listener
@@ -72,7 +71,7 @@ namespace OneSignalSDK.DotNet.iOS
             {
                 if (value == null)
                     return;
-                InternalUserJwtInvalidatedListener? listener = null;
+                InternalUserJwtInvalidatedListener listener;
                 lock (_jwtInvalidatedListeners)
                 {
                     var index = _jwtInvalidatedListeners.FindLastIndex(entry =>
@@ -83,9 +82,6 @@ namespace OneSignalSDK.DotNet.iOS
                     listener = _jwtInvalidatedListeners[index].Listener;
                     _jwtInvalidatedListeners.RemoveAt(index);
                 }
-                // Native may already have queued a replay to this listener; it must not reach a
-                // handler that was removed.
-                listener.Removed = true;
                 OneSignalNative.RemoveUserJwtInvalidatedListener(listener);
             }
         }
@@ -216,8 +212,6 @@ namespace OneSignalSDK.DotNet.iOS
             private readonly iOSUserManager _manager;
             private readonly EventHandler<UserJwtInvalidatedEventArgs> _handler;
 
-            public volatile bool Removed;
-
             public InternalUserJwtInvalidatedListener(
                 iOSUserManager manager,
                 EventHandler<UserJwtInvalidatedEventArgs> handler
@@ -229,7 +223,7 @@ namespace OneSignalSDK.DotNet.iOS
 
             public override void OnUserJwtInvalidatedWithEvent(OSUserJwtInvalidatedEvent e)
             {
-                if (Removed || string.IsNullOrEmpty(e.ExternalId))
+                if (string.IsNullOrEmpty(e.ExternalId))
                     return;
                 // A managed exception must not unwind into the native caller.
                 try

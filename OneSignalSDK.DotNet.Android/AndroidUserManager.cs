@@ -56,48 +56,48 @@ namespace OneSignalSDK.DotNet.Android
 
         public event EventHandler<UserStateChangedEventArgs>? Changed;
 
-        private readonly UserJwtInvalidatedRelay _jwtInvalidatedRelay;
-        private readonly object _jwtListenerLock = new object();
-        private InternalUserJwtInvalidatedListener? _jwtInvalidatedListener;
-
-        public AndroidUserManager()
-        {
-            _jwtInvalidatedRelay = new UserJwtInvalidatedRelay(this);
-        }
+        // One native listener per handler: native replays asks still unanswered to each listener
+        // as it is added.
+        private readonly List<(
+            EventHandler<UserJwtInvalidatedEventArgs> Handler,
+            InternalUserJwtInvalidatedListener Listener
+        )> _jwtInvalidatedListeners =
+            new List<(
+                EventHandler<UserJwtInvalidatedEventArgs>,
+                InternalUserJwtInvalidatedListener
+            )>();
 
         public event EventHandler<UserJwtInvalidatedEventArgs> UserJwtInvalidated
         {
-            add => _jwtInvalidatedRelay.Add(value);
-            remove => _jwtInvalidatedRelay.Remove(value);
-        }
-
-        // Native delivers an invalidation only to listeners registered when the 401 lands, so this
-        // is registered at Initialize rather than when a handler is added.
-        internal void RegisterJwtInvalidatedListener()
-        {
-            lock (_jwtListenerLock)
+            add
             {
-                if (_jwtInvalidatedListener != null)
+                if (value == null)
                     return;
-                var listener = new InternalUserJwtInvalidatedListener(_jwtInvalidatedRelay);
-                try
+                var listener = new InternalUserJwtInvalidatedListener(this, value);
+                lock (_jwtInvalidatedListeners)
                 {
-                    OneSignalNative.AddUserJwtInvalidatedListener(listener);
+                    _jwtInvalidatedListeners.Add((value, listener));
                 }
-                catch (Java.Lang.IllegalStateException)
+                OneSignalNative.AddUserJwtInvalidatedListener(listener);
+            }
+            remove
+            {
+                if (value == null)
+                    return;
+                InternalUserJwtInvalidatedListener listener;
+                lock (_jwtInvalidatedListeners)
                 {
-                    // Native throws until init has started, or after it failed. The next
-                    // Initialize retries.
-                    System.Diagnostics.Debug.WriteLine(
-                        "OneSignal: JWT invalidated listener deferred until OneSignal is initialized"
+                    var index = _jwtInvalidatedListeners.FindLastIndex(entry =>
+                        entry.Handler == value
                     );
-                    return;
+                    if (index < 0)
+                        return;
+                    listener = _jwtInvalidatedListeners[index].Listener;
+                    _jwtInvalidatedListeners.RemoveAt(index);
                 }
-                _jwtInvalidatedListener = listener;
+                OneSignalNative.RemoveUserJwtInvalidatedListener(listener);
             }
         }
-
-        internal void JwtAnswered(string externalId) => _jwtInvalidatedRelay.Answered(externalId);
 
         public void AddAlias(string label, string id)
         {
@@ -220,16 +220,31 @@ namespace OneSignalSDK.DotNet.Android
             : Java.Lang.Object,
                 Com.OneSignal.Android.IUserJwtInvalidatedListener
         {
-            private readonly UserJwtInvalidatedRelay _relay;
+            private readonly AndroidUserManager _manager;
+            private readonly EventHandler<UserJwtInvalidatedEventArgs> _handler;
 
-            public InternalUserJwtInvalidatedListener(UserJwtInvalidatedRelay relay)
+            public InternalUserJwtInvalidatedListener(
+                AndroidUserManager manager,
+                EventHandler<UserJwtInvalidatedEventArgs> handler
+            )
             {
-                _relay = relay;
+                _manager = manager;
+                _handler = handler;
             }
 
             public void OnUserJwtInvalidated(Com.OneSignal.Android.UserJwtInvalidatedEvent e)
             {
-                _relay.Invalidated(e.ExternalId);
+                // A managed exception must not unwind into the native caller.
+                try
+                {
+                    _handler(_manager, new UserJwtInvalidatedEventArgs(e.ExternalId));
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        "OneSignal: UserJwtInvalidated handler threw: " + ex.Message
+                    );
+                }
             }
         }
 
