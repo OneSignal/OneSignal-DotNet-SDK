@@ -6,7 +6,7 @@
 
 <p align="center">OneSignal is a customer engagement platform for email, push, SMS, and in-app messages.</p>
 
-<p align="center">This SDK adds OneSignal to your .NET app, including support for Live Activities.</p>
+<p align="center">This package adds the OneSignal SDK to your .NET app, including support for Live Activities.</p>
 
 #### Installation and Setup
 
