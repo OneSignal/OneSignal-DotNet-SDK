@@ -138,8 +138,7 @@ public partial class AppViewModel : ObservableObject
         HasNotificationPermission = OneSignal.Notifications.Permission;
         Language = _prefs.Language;
 
-        var extId = OneSignal.User.ExternalId ?? _prefs.ExternalUserId;
-        UpdateUserStatus(extId);
+        UpdateUserStatus(OneSignal.User.ExternalId);
 
         PushSubscriptionId = FormatPushId(
             OneSignal.User.PushSubscription.Id,
@@ -183,7 +182,6 @@ public partial class AppViewModel : ObservableObject
         // Cached before Login so the fetch its user-state change triggers finds the token.
         _prefs.JwtToken = jwt;
         OneSignal.Login(externalUserId, jwt);
-        _prefs.ExternalUserId = externalUserId;
         ResetLanguagePicker();
         UpdateUserStatus(externalUserId);
         IsLoading = false;
@@ -195,7 +193,6 @@ public partial class AppViewModel : ObservableObject
     {
         IsLoading = true;
         OneSignal.Logout();
-        _prefs.ExternalUserId = null;
         _prefs.JwtToken = null;
         ClearUserData();
         UpdateUserStatus(null);
@@ -502,7 +499,6 @@ public partial class AppViewModel : ObservableObject
     public void SetLocationSharedValue(bool shared)
     {
         OneSignal.Location.IsShared = shared;
-        _prefs.LocationShared = shared;
         LocationShared = shared;
         LogService.Info(shared ? "Location sharing enabled" : "Location sharing disabled");
     }
@@ -628,6 +624,9 @@ public partial class AppViewModel : ObservableObject
         OneSignal.ConsentGiven = granted;
         _prefs.PrivacyConsent = granted;
         PrivacyConsentGiven = granted;
+        // iOS reports no external ID until consent is given.
+        if (granted)
+            UpdateUserStatus(OneSignal.User.ExternalId);
     }
 
     // Toggle push
@@ -692,7 +691,7 @@ public partial class AppViewModel : ObservableObject
             );
 
             OneSignalId = FormatId(nextOneSignalId);
-            UpdateUserStatus(nextExternalId ?? _prefs.ExternalUserId);
+            UpdateUserStatus(nextExternalId);
 
             // Skip the API fetch until the backend has assigned a OneSignal ID;
             // /users/by/onesignal_id/ would 404 otherwise.
@@ -735,10 +734,7 @@ public partial class AppViewModel : ObservableObject
             MergeUnique(SmsNumbersList, userData.SmsNumbers);
 
             if (userData.ExternalId != null)
-            {
                 UpdateUserStatus(userData.ExternalId);
-                _prefs.ExternalUserId = userData.ExternalId;
-            }
         }
         catch (Exception e)
         {
