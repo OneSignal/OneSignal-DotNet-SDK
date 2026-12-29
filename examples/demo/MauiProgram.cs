@@ -201,7 +201,6 @@ public static class MauiProgram
 
         // Restore SDK state from prefs (after Initialize)
         OneSignal.InAppMessages.Paused = prefs.IamPaused;
-        OneSignal.Location.IsShared = prefs.LocationShared;
 
         // Fetch tooltips in background
         _ = Task.Run(async () => await OneSignalDemo.Services.TooltipHelper.Instance.InitAsync());

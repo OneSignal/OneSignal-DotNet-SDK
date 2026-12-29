@@ -165,8 +165,9 @@ OneSignal.Notifications.WillDisplay  += (s, e) => Debug.WriteLine("Notification 
 After initialization, restore cached state:
 ```csharp
 OneSignal.InAppMessages.Paused = cachedPausedStatus;
-OneSignal.Location.IsShared = cachedLocationShared;
 ```
+
+The external ID and location shared are not restored: the SDK keeps both across launches, and `AppViewModel` reads them from `OneSignal.User.ExternalId` and `OneSignal.Location.IsShared`.
 
 ViewModel observers (in `AppViewModel`):
 ```csharp
@@ -210,7 +211,7 @@ builder.Services.AddSingleton<App>();
 - Singletons: `AppViewModel`, `PreferencesService`, `OneSignalApiService`, `App`.
 - Transient: `MainPage`.
 
-Persistence: `Microsoft.Maui.Storage.Preferences`.
+Persistence: `Microsoft.Maui.Storage.Preferences` for consent, IAM paused, language, and the JWT.
 
 ---
 
