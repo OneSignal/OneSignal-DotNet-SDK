@@ -1,6 +1,5 @@
 using System.Text.Json;
 using CommunityToolkit.Maui;
-using MauiIcons.Material;
 using OneSignalDemo.Pages;
 using OneSignalDemo.Services;
 using OneSignalDemo.ViewModels;
@@ -37,7 +36,6 @@ public static class MauiProgram
                     }
                 )
             )
-            .UseMaterialMauiIcons()
             .ConfigureFonts(fonts =>
             {
                 fonts.AddFont("GoogleSansFlex-Regular.ttf", "GoogleSansFlex");

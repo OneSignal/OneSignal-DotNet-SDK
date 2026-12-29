@@ -1,6 +1,3 @@
-using MauiIcons.Core;
-using MauiIcons.Material;
-
 namespace OneSignalDemo.Controls;
 
 /// <summary>List items inside a card, per styles.md "List Items".</summary>
@@ -99,10 +96,7 @@ public static class ListRows
         var inset = (MinTouchTarget - RemoveIconSize) / 2;
         var button = new ImageButton
         {
-            Source = MaterialIcons.Close.ToImageSource(
-                (Color)Resources["OsGrey600"],
-                RemoveIconSize
-            ),
+            Source = "icon_close_small",
             Aspect = Aspect.Center,
             WidthRequest = MinTouchTarget,
             HeightRequest = MinTouchTarget,

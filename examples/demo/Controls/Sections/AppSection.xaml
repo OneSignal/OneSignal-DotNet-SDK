@@ -3,7 +3,6 @@
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   xmlns:controls="clr-namespace:OneSignalDemo.Controls"
-  xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
   x:Class="OneSignalDemo.Controls.Sections.AppSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="app_section">
@@ -20,7 +19,7 @@
     >
       <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
         <Image
-          Source="{mi:Material Icon=InfoOutline, IconSize=16, IconColor=#B7791F}"
+          Source="icon_info_warning"
           WidthRequest="16"
           HeightRequest="16"
           VerticalOptions="Start"

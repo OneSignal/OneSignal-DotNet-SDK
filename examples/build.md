@@ -41,16 +41,16 @@ SDK reference via project reference:
 
 <ItemGroup>
   <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.41" />
-  <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
+  <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   <PackageReference Include="CommunityToolkit.Maui" Version="14.0.0" />
-  <PackageReference Include="AathifMahir.Maui.MauiIcons.Material" Version="5.0.0" />
 </ItemGroup>
 ```
 
 - `Microsoft.Maui.Controls 10.0.41` -- pinned.
-- `CommunityToolkit.Mvvm 8.x` -- `[ObservableProperty]` / `[RelayCommand]`.
+- `CommunityToolkit.Mvvm 8.4.2` -- `[ObservableProperty]` / `[RelayCommand]`.
 - `CommunityToolkit.Maui 14.0.0` -- popups + snackbar.
-- `AathifMahir.Maui.MauiIcons.Material 5.0.0` -- info icons used by `SectionHeader`.
+
+Icons are SVGs in `Resources/Images/icon_*.svg`. Each file sets its own size and color.
 
 ---
 
@@ -230,7 +230,7 @@ Button styles are defined in `Resources/Styles/Styles.xaml` (not `App.xaml`, whi
 ### SectionHeader control
 
 - `Controls/SectionHeader.xaml(.cs)` is the actual section title + info-icon control used by every section except `AppSection`.
-- Uses `xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"` and renders `{mi:Material Icon=InfoOutline, IconSize=20, IconColor=#9E9E9E}` with `Aspect="Center"`, `WidthRequest="32"`, `HeightRequest="32"`.
+- Renders `Source="icon_info"` with `Aspect="Center"`, `WidthRequest="48"`, `HeightRequest="48"`.
 - Exposes an `InfoTapped` event and a `SectionKey` `BindableProperty`. `SectionKey` drives the `{key}_info_icon` `AutomationId` on the info `ImageButton` via the property-changed callback.
 
 ### Sections with non-standard chrome
@@ -408,6 +408,7 @@ examples/demo/
 │   │   ├── Colors.xaml
 │   │   └── Styles.xaml                     # PrimaryButtonStyle, OutlineButtonStyle, etc.
 │   ├── Images/
+│   │   ├── icon_*.svg                      # Material Icons, one file per size and color
 │   │   └── onesignal_logo.svg              # MAUI renders SVG; no PNG version committed
 │   └── AppIcon/
 │       └── appicon.png

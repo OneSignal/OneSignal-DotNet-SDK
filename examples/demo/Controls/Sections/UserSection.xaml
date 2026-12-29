@@ -3,7 +3,6 @@
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   xmlns:controls="clr-namespace:OneSignalDemo.Controls"
-  xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
   x:Class="OneSignalDemo.Controls.Sections.UserSection"
 >
   <VerticalStackLayout Spacing="8" AutomationId="user_section">
@@ -39,7 +38,7 @@
             />
             <!-- Glyph sits inset in its 20 box; pull it to the card's right padding -->
             <Image
-              Source="{mi:Material Icon=ArrowDropDown, IconSize=20, IconColor=#6E7781}"
+              Source="icon_arrow_drop_down"
               WidthRequest="20"
               HeightRequest="20"
               Margin="0,0,-5,0"
