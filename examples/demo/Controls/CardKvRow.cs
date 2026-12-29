@@ -1,6 +1,3 @@
-using MauiIcons.Core;
-using MauiIcons.Material;
-
 namespace OneSignalDemo.Controls;
 
 /// <summary>
@@ -87,10 +84,7 @@ public class CardKvRow : Grid
         var vInset = (MinTouchTarget - 24) / 2;
         _copyButton = new ImageButton
         {
-            Source = MaterialIcons.ContentCopy.ToImageSource(
-                (Color)Application.Current.Resources["OsGrey600"],
-                CopyIconSize
-            ),
+            Source = "icon_content_copy",
             Aspect = Aspect.Center,
             WidthRequest = MinTouchTarget,
             HeightRequest = MinTouchTarget,

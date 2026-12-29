@@ -1,7 +1,5 @@
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
-using MauiIcons.Core;
-using MauiIcons.Material;
 
 namespace OneSignalDemo.Controls;
 
@@ -53,7 +51,7 @@ public static class MultiPairDialogHelper
 
             var deleteButton = new ImageButton
             {
-                Source = MaterialIcons.Close.ToImageSource((Color)resources["OsGrey600"], 18),
+                Source = "icon_close",
                 Aspect = Aspect.Center,
                 BackgroundColor = Colors.Transparent,
                 WidthRequest = 36,
