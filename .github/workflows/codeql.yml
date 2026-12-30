@@ -38,10 +38,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      # Keep the build setup in sync with cd.yml.
+      # Keep the build setup in sync with cd.yml, except for the install folder:
+      # the runner's preinstalled .NET 11.0.101 has a signature CodeQL can't trace.
       - name: Setup .NET
         if: matrix.language == 'csharp'
         uses: actions/setup-dotnet@v5
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
           dotnet-version: "10.0.x"
 
@@ -62,10 +65,9 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
           config-file: ./.github/codeql/codeql-config.yml
 
-      # macOS System Integrity Protection blocks build tracing without $CODEQL_RUNNER.
       - name: Build
         if: matrix.language == 'csharp'
-        run: '"$CODEQL_RUNNER" dotnet build OneSignalSDK.DotNet/OneSignalSDK.DotNet.csproj -c Release'
+        run: dotnet build OneSignalSDK.DotNet/OneSignalSDK.DotNet.csproj -c Release
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
