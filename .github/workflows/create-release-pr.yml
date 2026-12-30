@@ -1,8 +1,8 @@
 name: Create Release PR
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 on:
   # For making a release pr from android / ios sdk actions
