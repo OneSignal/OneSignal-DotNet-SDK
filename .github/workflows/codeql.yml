@@ -14,7 +14,7 @@ jobs:
     #   - https://gh.io/supported-runners-and-hardware-resources
     #   - https://gh.io/using-larger-runners (GitHub.com only)
     # Consider using larger runners or machines with greater resources for possible analysis time improvements.
-    runs-on: ${{ (matrix.language == 'swift' && 'macos-latest') || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.runner }}
     permissions:
       # required for all workflows
       security-events: write
@@ -28,11 +28,32 @@ jobs:
         include:
           - language: actions
             build-mode: none
+            runner: ubuntu-latest
+          # Most types come from the native bindings, which are generated during
+          # the build. The iOS projects only build on macOS.
           - language: csharp
-            build-mode: none
+            build-mode: manual
+            runner: macos-26
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      # Keep the build setup in sync with cd.yml.
+      - name: Setup .NET
+        if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Select Xcode
+        if: matrix.language == 'csharp'
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Restore workloads
+        if: matrix.language == 'csharp'
+        run: dotnet workload restore
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
@@ -40,6 +61,10 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Build
+        if: matrix.language == 'csharp'
+        run: dotnet build OneSignalSDK.DotNet/OneSignalSDK.DotNet.csproj -c Release
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
