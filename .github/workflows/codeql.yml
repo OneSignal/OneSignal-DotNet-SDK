@@ -62,9 +62,10 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
           config-file: ./.github/codeql/codeql-config.yml
 
+      # macOS System Integrity Protection blocks build tracing without $CODEQL_RUNNER.
       - name: Build
         if: matrix.language == 'csharp'
-        run: dotnet build OneSignalSDK.DotNet/OneSignalSDK.DotNet.csproj -c Release
+        run: '"$CODEQL_RUNNER" dotnet build OneSignalSDK.DotNet/OneSignalSDK.DotNet.csproj -c Release'
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
